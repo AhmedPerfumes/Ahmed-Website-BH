@@ -23,7 +23,7 @@ export default function SingleProduct11({ category, subcategory, product: initia
   const [error, setError] = useState(null);
   const locale = useLocale();
   const t = useTranslations();
-  const [product, setProduct] = useState(initialProduct);
+  const [product, setProduct] = useState(initialProduct ?? {});
   const [isLiveLoading, setIsLiveLoading] = useState(true);
 
   useEffect(() => {
@@ -178,7 +178,7 @@ export default function SingleProduct11({ category, subcategory, product: initia
     }
   };
 
-  if (isMenuLoading) {
+  if (isMenuLoading && !initialProduct?.product_id) {
     return (
       <div className="container product-single pt-4 pb-5">
         <div className="row">
@@ -211,7 +211,7 @@ export default function SingleProduct11({ category, subcategory, product: initia
 
   return (
     <>
-      {Object.keys(product).length > 0 ? <><section className="product-single container product-single__type-9">
+      {product?.product_id ? <><section className="product-single container product-single__type-9">
         <div className="row">
           <div className="col-lg-7">
             <Slider4 product={ product }/>
@@ -223,11 +223,15 @@ export default function SingleProduct11({ category, subcategory, product: initia
               </div>
             </div>
             <div className="d-flex flex-column justify-content-between mb-2 mb-md-4">
-             <h1 className="product-single__name">
-             {locale === 'ar'
-                ? he.decode(product?.product_name_ar || t(he.decode(product?.product_name || "")))
-                : he.decode(product?.product_name || "")}
-            </h1>
+              <h1 className="product-single__name">
+                {locale === "ar"
+                  ? he.decode(
+                      product?.product_name_ar ||
+                      product?.product_name ||
+                      ""
+                    )
+                  : he.decode(product?.product_name || "")}
+              </h1>
               <div className="product-single__price m-0">
                 {isLiveLoading ? (
                   <div className="skeleton-bar" style={{ height: '32px', width: '100px', background: '#f5f5f5', borderRadius: '4px' }}></div>
