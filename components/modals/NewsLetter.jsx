@@ -107,9 +107,9 @@ export default function NewsLetter() {
             </div>
             <div className="col-md-4 p-0 d-flex align-items-center text-center">
               <div className="block-newsletter w-100">
-              <h3 className="section-title fw-normal mb-3 pb-2" style={{ color: '#cfa91a' }}>
+              <p className="section-title fw-normal mb-3 pb-2" style={{ color: '#cfa91a' }}>
                   Prestige Of Cabinet
-                </h3>
+              </p>
                 <p>
                 Discover Essence of Prestige, featuring perfume sets ideal for travel, gifting, and special occasions.
                   {/* <b className="sub-title">Don't miss out.</b> */}

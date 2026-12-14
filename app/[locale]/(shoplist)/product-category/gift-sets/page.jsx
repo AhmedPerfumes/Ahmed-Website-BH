@@ -14,13 +14,44 @@ import QuickView from "@/components/modals/QuickView";
 import CollapsibleDescription from "@/components/shoplist/CollapsibleDescription";
 import { headers } from 'next/headers';
 
-export const metadata = {
-  title: "Gift Sets | Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
-  description: "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.",
-  icons: {
-    icon: "/assets/images/ahmed-favicons.png",
-  },
-};
+// export const metadata = {
+//   title: "Gift Sets | Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
+//   description: "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.",
+//   icons: {
+//     icon: "/assets/images/ahmed-favicons.png",
+//   },
+// };
+
+export async function generateMetadata({ params }) {
+  const { locale } = params;
+
+  const baseUrl = process.env.NEXT_PUBLIC_DEFAULT_ORIGIN || "https://bh.ahmedalmaghribi.com";
+
+  const canonicalUrl = `${baseUrl}/${locale}/product-category/gift-sets`;
+
+  return {
+    metadataBase: new URL(baseUrl),
+
+    title: "Gift Sets | Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
+
+    description:
+      "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.",
+
+    icons: {
+      icon: "/assets/images/ahmed-favicon.png",
+    },
+
+    alternates: {
+      canonical: canonicalUrl,
+
+      languages: {
+        en: `${baseUrl}/en/product-category/gift-sets`,
+        ar: `${baseUrl}/ar/product-category/gift-sets`,
+        "x-default": `${baseUrl}/en/product-category/gift-sets`,
+      },
+    },
+  };
+}
 
 function getRequestOrigin() {
   const headersList = headers();
