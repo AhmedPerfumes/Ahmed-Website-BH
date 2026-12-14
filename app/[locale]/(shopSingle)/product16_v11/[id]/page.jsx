@@ -8,7 +8,7 @@ import { allProducts } from "@/data/products";
 import MobileFooter2 from "@/components/footers/MobileFooter2";
 
 export const metadata = {
-  title: "Gift Sets | Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
+  title: "Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
   description: "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.",
   icons: {
     icon: "/assets/images/ahmed-favicons.png",

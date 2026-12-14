@@ -6,7 +6,7 @@ import React from "react";
 import MobileFooter2 from "@/components/footers/MobileFooter2";
 
 export const metadata = {
-  title: "Gift Sets | Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
+  title: "Shop | Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
   description: "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.",
   icons: {
     icon: "/assets/images/ahmed-favicons.png",
