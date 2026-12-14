@@ -292,7 +292,7 @@ export default function QuickView() {
               </div>
             </div>
             <div className="product-single__detail">
-              <h2 className="product-single__name">{he.decode(quickViewItem.product_name)}</h2>
+              <p className="product-single__name">{he.decode(quickViewItem.product_name)}</p>
               <div className="product-single__price">
                 { price(quickViewItem) }
               </div>
@@ -300,7 +300,7 @@ export default function QuickView() {
                 <div dangerouslySetInnerHTML={{ __html: quickViewItem.description }}>
                 </div>
               </div>
-              <h6 style={{ color: "red" }}>{error && error}</h6>
+              <p style={{ color: "red" }}>{error && error}</p>
               <form onSubmit={(e) => e.preventDefault()}>
                 {/* <div className="product-single__swatches">
                   <div className="product-swatch text-swatches">

@@ -263,7 +263,7 @@ export default function SingleProduct11({ category, subcategory, product: initia
                   }
                 })()
               }}></div>
-            <h6 style={{ color: "red" }}>{error && error}</h6>
+            <p style={{ color: "red" }}>{error && error}</p>
             <form onSubmit={(e) => e.preventDefault()}>
               {isLiveLoading ? (
                 <div className="skeleton-bar" style={{ height: '50px', width: '100%', background: '#f5f5f5', borderRadius: '4px', marginBottom: '20px' }}></div>
