@@ -1,39 +1,27 @@
 "use client";
-import {
-  additionalShopPageitems,
-  blogmenuItems,
-  homePages,
-  othersMenuItems,
-  shopDetails,
-  shopList,
-  collections
-} from "@/data/menu";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-
 import { useLocale, useTranslations } from "next-intl";
+import { useBhTheme } from "@/utils/bhTheme";
 
 export default function Nav({ categoriesSubCategories }) {
-  // console.log('000000000', categoriesSubCategories);
   const locale = useLocale();
   const t = useTranslations();
   const pathname = usePathname();
+  const isBhTheme = useBhTheme();
+
   const isMenuActive = (menu) => {
     return menu.split("/")[3] == pathname.split("/")[4];
   };
   const isActiveParentMenu = (menu) => {
     return menu.split("/")[2] == pathname.split("/")[3];
   };
-  const isActiveExportMenu = (menu) => {
-    // console.log(menu, pathname);
-    return menu.split("/")[1] == pathname.split("/")[2];
-  };
 
   useEffect(() => {
     function setBoxMenuPosition(menu) {
-      const scrollBarWidth = 17; // You might need to calculate or define this value
+      const scrollBarWidth = 17;
       const limitR = window.innerWidth - menu.offsetWidth - scrollBarWidth;
       const limitL = 0;
       const menuPaddingLeft = parseInt(
@@ -64,15 +52,9 @@ export default function Nav({ categoriesSubCategories }) {
   }, []);
 
   function removeSpecialCharactersAndAmp(str) {
-    // Remove the specific word "&amp;"
-    let cleanedStr = str.replace(/&amp;/g, '');
-
-    // Remove all special characters
-    cleanedStr = cleanedStr.replace(/[^\w\s-]/g, '');
-
-    // Replace multiple spaces with a single space and trim
-    cleanedStr = cleanedStr.replace(/\s+/g, ' ').trim();
-
+    let cleanedStr = str.replace(/&amp;/g, "");
+    cleanedStr = cleanedStr.replace(/[^\w\s-]/g, "");
+    cleanedStr = cleanedStr.replace(/\s+/g, " ").trim();
     return cleanedStr;
   }
 
@@ -80,27 +62,65 @@ export default function Nav({ categoriesSubCategories }) {
     return (
       <li className="navigation__item" key={i}>
         <Link
-          href={item.name != 'Gift Sets' ? `/${locale}/product-category/${removeSpecialCharactersAndAmp(item.name).split(' ').join('-').toLowerCase()}` : `/${locale}/product-category/gift-sets`}
-          className={`navigation__link
-          ${isActiveParentMenu(`/product-category/${removeSpecialCharactersAndAmp(item.name).split(' ').join('-').toLowerCase()}`) ? "menu-active" : ""}
-          `}
+          href={
+            item.name != "Gift Sets"
+              ? `/${locale}/product-category/${removeSpecialCharactersAndAmp(item.name).split(" ").join("-").toLowerCase()}`
+              : `/${locale}/product-category/gift-sets`
+          }
+          className={`navigation__link ${
+            isActiveParentMenu(
+              `/product-category/${removeSpecialCharactersAndAmp(item.name).split(" ").join("-").toLowerCase()}`
+            )
+              ? "menu-active"
+              : ""
+          }`}
         >
-          { t(item.name) }
+          {t(item.name)}
         </Link>
-        { item.productSubCategories.length > 0 ?
-          <div className="mega-menu">
-            <div className="container d-flex">
+        {item.productSubCategories.length > 0 ? (
+          <div className={`mega-menu${isBhTheme ? " mega-menu--bh-theme" : ""}`}>
+            {isBhTheme && (
+              <div className="bh-mega-decor" aria-hidden="true">
+                <img
+                  src="/assets/images/header/bh-megamenu-heritage.png"
+                  alt=""
+                  loading="lazy"
+                  className="bh-mega-decor__skyline"
+                />
+                <img
+                  src="/assets/images/header/bh-megamenu-ornament.png"
+                  alt=""
+                  loading="lazy"
+                  className="bh-mega-decor__flag"
+                />
+              </div>
+            )}
+            <div
+              className={
+                isBhTheme
+                  ? "container d-flex justify-content-center position-relative bh-mega-content"
+                  : "container d-flex"
+              }
+            >
               <div className="col pe-4">
                 <p href="#" className="sub-menu__title">
-                {t("PRODUCT TYPES")}
+                  {t("PRODUCT TYPES")}
                 </p>
                 <ul className="sub-menu__list list-unstyled">
                   {item.productSubCategories.map((elm, ind) => (
                     <li key={ind} className="sub-menu__item">
                       <Link
-                        href={item.name != 'Gift Sets' ? `/${locale}/product-category/${removeSpecialCharactersAndAmp(item.name).split(' ').join('-').toLowerCase()}/${removeSpecialCharactersAndAmp(elm.name).split(' ').join('-').toLowerCase()}` : `/${locale}/product-category/gift-sets`}
+                        href={
+                          item.name != "Gift Sets"
+                            ? `/${locale}/product-category/${removeSpecialCharactersAndAmp(item.name).split(" ").join("-").toLowerCase()}/${removeSpecialCharactersAndAmp(elm.name).split(" ").join("-").toLowerCase()}`
+                            : `/${locale}/product-category/gift-sets`
+                        }
                         className={`menu-link menu-link_us-s ${
-                          isMenuActive(`/product-category/${item.name.split(' ').join('-').toLowerCase()}/${elm.name.split(' ').join('-').toLowerCase()}`) ? "menu-active" : ""
+                          isMenuActive(
+                            `/product-category/${item.name.split(" ").join("-").toLowerCase()}/${elm.name.split(" ").join("-").toLowerCase()}`
+                          )
+                            ? "menu-active"
+                            : ""
                         }`}
                       >
                         {t(elm.name)}
@@ -112,7 +132,13 @@ export default function Nav({ categoriesSubCategories }) {
 
               <div className="mega-menu__media col pe-4">
                 <div className="position-relative">
-                  <Link href={item.name != 'Gift Sets' ? `/${locale}/product-category/${removeSpecialCharactersAndAmp(item.name).split(' ').join('-').toLowerCase()}` : `/${locale}/product-category/gift-sets`}>
+                  <Link
+                    href={
+                      item.name != "Gift Sets"
+                        ? `/${locale}/product-category/${removeSpecialCharactersAndAmp(item.name).split(" ").join("-").toLowerCase()}`
+                        : `/${locale}/product-category/gift-sets`
+                    }
+                  >
                     <Image
                       loading="lazy"
                       className="mega-menu__img"
@@ -128,7 +154,13 @@ export default function Nav({ categoriesSubCategories }) {
 
               <div className="mega-menu__media col pe-4">
                 <div className="position-relative">
-                  <Link href={item.name != 'Gift Sets' ? `/${locale}/product-category/${removeSpecialCharactersAndAmp(item.name).split(' ').join('-').toLowerCase()}` : `/${locale}/product-category/gift-sets`}>
+                  <Link
+                    href={
+                      item.name != "Gift Sets"
+                        ? `/${locale}/product-category/${removeSpecialCharactersAndAmp(item.name).split(" ").join("-").toLowerCase()}`
+                        : `/${locale}/product-category/gift-sets`
+                    }
+                  >
                     <Image
                       loading="lazy"
                       className="mega-menu__img"
@@ -142,26 +174,11 @@ export default function Nav({ categoriesSubCategories }) {
                 </div>
               </div>
             </div>
-            {/* <!-- /.container d-flex --> */}
-          </div> : null
-        }
+          </div>
+        ) : null}
       </li>
     );
   });
 
-  // categoriesSubCategoriesBody.push(
-  //   <li key="export" className="navigation__item">
-  //     <Link href={`/${locale}/export`} className={`navigation__link
-  //         ${isActiveExportMenu(`/export`) ? "menu-active" : ""}
-  //         `}>
-  //       {t("Worldwide Distribution")}
-  //     </Link>
-  //   </li>
-  // );
-
-  return (
-    <>
-      { categoriesSubCategoriesBody && categoriesSubCategoriesBody }
-    </>
-  );
+  return <>{categoriesSubCategoriesBody && categoriesSubCategoriesBody}</>;
 }

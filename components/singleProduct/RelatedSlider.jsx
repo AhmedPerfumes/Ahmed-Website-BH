@@ -8,11 +8,18 @@ import Image from "next/image";
 import he from 'he';
 import { useLocale, useTranslations } from "next-intl";
 import { useMenu } from '@/context/MenuContext';
+import { useBhTheme } from "@/utils/bhTheme";
+import {
+  BhRibbonTopRight,
+  BhRibbonBottomLeft,
+  BhSkylineBackdrop,
+} from "@/components/common/BhThemeDecor";
 
 export default function RelatedSlider({ relatedProds, isLiveLoading }) {
   const { isLoading: isMenuLoading, error: isMenuError, currency } = useMenu();
   const locale = useLocale();
   const t = useTranslations();
+  const isBhTheme = useBhTheme();
 
   if (isLiveLoading || isMenuLoading) {
     return (
@@ -174,9 +181,16 @@ export default function RelatedSlider({ relatedProds, isLiveLoading }) {
             const qty = getProductQuantity(elm.product_id);
             const inCart = qty > 0;
             return (
-            <SwiperSlide key={i} className="swiper-slide product-card">
+            <SwiperSlide key={i} className={`swiper-slide product-card${isBhTheme ? " product-card--bh-theme" : ""}`}>
+              {isBhTheme && (
+                <>
+                  <BhRibbonTopRight />
+                  <BhRibbonBottomLeft />
+                  <BhSkylineBackdrop />
+                </>
+              )}
               <div className="pc__img-wrapper">
-                <Link href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(' ').join('-').toLowerCase()}/${isSubcategory(elm.category_name.split(' ').join('-').toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(' ').join('-').toLowerCase()}`}>
+                <Link className="pc__img-link" href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(' ').join('-').toLowerCase()}/${isSubcategory(elm.category_name.split(' ').join('-').toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(' ').join('-').toLowerCase()}`}>
                   {elm?.images &&
                         <>
                           {JSON.parse(elm.images)[0] && <Image
@@ -201,21 +215,44 @@ export default function RelatedSlider({ relatedProds, isLiveLoading }) {
                         </>
                     }
                 </Link>
-                  {elm?.label_name && (
-                  <div style={{ backgroundColor: elm.label_color }} className="product-label text-uppercase text-white">
-                    { elm?.label_name }
-                  </div>
-                )}
-                {elm.product_qty <= 0 ? (
-                  <div className="product-label label--out-of-stock">
-                    {t("Out Of Stock")}
+                {isBhTheme ? (
+                  <div className="pc__labels-stack">
+                    {elm?.label_name && (
+                      <div style={{ backgroundColor: elm.label_color }} className="product-label text-uppercase text-white">
+                        {elm?.label_name}
+                      </div>
+                    )}
+                    {elm.product_qty <= 0 ? (
+                      <div className="product-label label--out-of-stock">
+                        {t("Out Of Stock")}
+                      </div>
+                    ) : (
+                      elm.discount && (
+                        <div className="product-label label--sale">
+                          {t("Sale")} {elm.discount.value}%
+                        </div>
+                      )
+                    )}
                   </div>
                 ) : (
-                  elm.discount && (
-                    <div className="product-label label--sale">
-                      {t("Sale")} {elm.discount.value}%
-                    </div>
-                  )
+                  <>
+                    {elm?.label_name && (
+                      <div style={{ backgroundColor: elm.label_color }} className="product-label text-uppercase text-white end-0 start-auto">
+                        {elm?.label_name}
+                      </div>
+                    )}
+                    {elm.product_qty <= 0 ? (
+                      <div className="product-label label--out-of-stock">
+                        {t("Out Of Stock")}
+                      </div>
+                    ) : (
+                      elm.discount && (
+                        <div className="product-label label--sale">
+                          {t("Sale")} {elm.discount.value}%
+                        </div>
+                      )
+                    )}
+                  </>
                 )}
                 <div className="product-card__actions">
                   {inCart ? (
@@ -241,6 +278,13 @@ export default function RelatedSlider({ relatedProds, isLiveLoading }) {
               </div>
 
               <div className="pc__info position-relative">
+                {isBhTheme && elm?.category_name && (
+                  <div className="pc__category-wrap">
+                    <span className="pc__category-line pc__category-line--left" aria-hidden="true" />
+                    <p className="pc__category">{t(elm.category_name)}</p>
+                    <span className="pc__category-line pc__category-line--right" aria-hidden="true" />
+                  </div>
+                )}
                 <h6 className="pc__title">
                  <Link href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(' ').join('-').toLowerCase()}/${isSubcategory(elm.category_name.split(' ').join('-').toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(' ').join('-').toLowerCase()}`}>
                     {locale === 'ar' ? he.decode(elm?.product_name_ar || t(he.decode(elm?.product_name))) : he.decode(elm?.product_name || "")}

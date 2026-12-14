@@ -27,6 +27,12 @@ import {
   capitalizeEachWord, 
   formatPrice 
 } from "@/utils/shop";
+import { useBhTheme } from "@/utils/bhTheme";
+import {
+  BhRibbonTopRight,
+  BhRibbonBottomLeft,
+  BhSkylineBackdrop,
+} from "@/components/common/BhThemeDecor";
 
 const ProductPrice = ({ elm, currency }) => {
   const currentUTC = new Date();
@@ -77,6 +83,7 @@ const ProductCardSkeleton = () => (
 export default function Shop1({ search }) {
   const { isLoading: isMenuLoading, error: isMenuError, currency } = useMenu();
   const locale = useLocale();
+  const isBhTheme = useBhTheme();
   const { 
     toggleWishlist, 
     isAddedtoWishlist, 
@@ -518,8 +525,71 @@ useEffect(() => {
           ) : (
             filteredProducts?.map((elm, i) => (
             <div key={i} className="product-card-wrapper">
-              <div className="product-card mb-3 mb-md-4 mb-xxl-5">
+              <div className={`product-card mb-3 mb-md-4 mb-xxl-5${isBhTheme ? " product-card--bh-theme" : ""}`}>
+                {isBhTheme && (
+                  <>
+                    <BhRibbonTopRight />
+                    <BhRibbonBottomLeft />
+                    <BhSkylineBackdrop />
+                  </>
+                )}
                 <div className="pc__img-wrapper">
+                  {isBhTheme ? (
+                    <>
+                      <Link
+                        className="pc__img-link"
+                        href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(' ').join('-').toLowerCase()}/${isSubcategory(elm.category_name.split(' ').join('-').toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(' ').join('-').toLowerCase()}`}
+                      >
+                        {elm?.images && (
+                          <>
+                            {JSON.parse(elm.images)[0] && (
+                              <Image
+                                loading="lazy"
+                                src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[0]}`}
+                                width={480}
+                                height={600}
+                                alt={elm.product_name || "img"}
+                                className="pc__img"
+                                sizes="(max-width: 768px) 50vw, 33vw"
+                              />
+                            )}
+                            {JSON.parse(elm.images)[1] && (
+                              <Image
+                                loading="lazy"
+                                src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[1]}`}
+                                width={480}
+                                height={600}
+                                alt={elm.product_name || "img"}
+                                className="pc__img pc__img-second"
+                                sizes="(max-width: 768px) 50vw, 33vw"
+                              />
+                            )}
+                          </>
+                        )}
+                      </Link>
+                      <div className="pc__labels-stack">
+                        {elm?.label_name && (
+                          <div
+                            style={{ backgroundColor: elm.label_color }}
+                            className="product-label text-uppercase text-white"
+                          >
+                            {elm?.label_name}
+                          </div>
+                        )}
+                        {elm.product_qty <= 0 ? (
+                          <div className="product-label label--out-of-stock">
+                            {t("Out Of Stock")}
+                          </div>
+                        ) : (
+                          elm.discount && (
+                            <div className="product-label label--sale">
+                              {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
+                            </div>
+                          )
+                        )}
+                      </div>
+                    </>
+                  ) : (
                   <Swiper
                     className="swiper swiper-container swiper-initialized swiper-horizontal swiper-backface-hidden background-img js-swiper-slider"
                     slidesPerView={1}
@@ -561,7 +631,10 @@ useEffect(() => {
                           }
                         </Link>
                         {elm?.label_name && (
-                          <div style={{ backgroundColor: elm.label_color }} className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2">
+                          <div
+                            style={{ backgroundColor: elm.label_color }}
+                            className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2"
+                          >
                             { elm?.label_name }
                           </div>
                         )}
@@ -571,9 +644,9 @@ useEffect(() => {
                           </div>
                         ) : (
                          elm.discount && (
-                          <div style={{ backgroundColor: '#198754' }} className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2">
-                            {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
-                          </div>
+                            <div style={{ backgroundColor: '#198754' }} className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2">
+                              {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
+                            </div>
                           )
                         )}
                       </SwiperSlide>
@@ -604,6 +677,7 @@ useEffect(() => {
                       </svg>
                     </span>
                   </Swiper>
+                  )}
                   <div className="product-card__actions">
                     {getProductQuantity(elm.product_id) > 0 ? (
                       <div className="pc__qty-selector--desktop">
@@ -641,7 +715,15 @@ useEffect(() => {
                 </div>
 
                 <div className="pc__info position-relative">
-                  <p className="pc__category">{t(elm.category_name)}</p>
+                  {isBhTheme ? (
+                    <div className="pc__category-wrap">
+                      <span className="pc__category-line pc__category-line--left" aria-hidden="true" />
+                      <p className="pc__category">{t(elm.category_name)}</p>
+                      <span className="pc__category-line pc__category-line--right" aria-hidden="true" />
+                    </div>
+                  ) : (
+                    <p className="pc__category">{t(elm.category_name)}</p>
+                  )}
                   <h6 className="pc__title">
                    <Link
                       href={`/${locale}/shop/${clean(

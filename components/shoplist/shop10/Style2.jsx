@@ -15,6 +15,12 @@ import Image from "next/image";
 import he from "he";
 import { useLocale, useTranslations} from "next-intl";
 import { useMenu } from '@/context/MenuContext';
+import { useBhTheme } from "@/utils/bhTheme";
+import {
+  BhRibbonTopRight,
+  BhRibbonBottomLeft,
+  BhSkylineBackdrop,
+} from "@/components/common/BhThemeDecor";
 
 const ProductPrice = ({ elm, currency }) => {
   const currentUTC = new Date();
@@ -66,6 +72,7 @@ export default function Style2({ category, subcategory, products: initialProduct
   const { isLoading: isMenuLoading, error: isMenuError, currency } = useMenu();
   const locale = useLocale();
   const t=useTranslations();
+  const isBhTheme = useBhTheme();
     const [products, setProducts] = useState(() => {
     const list = [...initialProducts];
     const indexToPin = 1;
@@ -190,9 +197,80 @@ export default function Style2({ category, subcategory, products: initialProduct
 
         return (
         <div key={elm.product_id} className="product-card-wrapper">
-          <div className={`product-card mb-0 mb-md-4 mb-xxl-5 ${i === 1 ? "h-100 featured-card" : ""}`}>
-            <div className={`pc__img-wrapper ${i === 1 ? "h-100" : ""}`}>
+          <div className={`product-card mb-0 mb-md-4 mb-xxl-5${i === 1 ? " featured-card" : ""}${i !== 1 && isBhTheme ? " product-card--bh-theme" : ""}`}>
+            {i !== 1 && isBhTheme && (
+              <>
+                <BhRibbonTopRight />
+                <BhRibbonBottomLeft />
+                <BhSkylineBackdrop />
+              </>
+            )}
+            <div className={`pc__img-wrapper${i === 1 ? " pc__img-wrapper--featured" : ""}`}>
               {i != 1 ? (
+                isBhTheme ? (
+                  <>
+                    <Link
+                      className="pc__img-link"
+                      href={`/${locale}/shop/${removeSpecialCharactersAndAmp(
+                        category
+                      )}/${subcat}/${removeSpecialCharactersAndAmp(
+                        elm.product_name
+                      )
+                        .split(" ")
+                        .join("-")
+                        .toLowerCase()}`}
+                    >
+                      {elm?.images && (
+                        <>
+                          {JSON.parse(elm.images)[0] && (
+                            <Image
+                              loading={i < 4 ? "eager" : "lazy"}
+                              priority={i < 2}
+                              src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[0]}`}
+                              width={480}
+                              height={600}
+                              alt={elm.product_name || "product image"}
+                              className="pc__img"
+                              sizes="(max-width: 768px) 50vw, 33vw"
+                            />
+                          )}
+                          {JSON.parse(elm.images)[1] && (
+                            <Image
+                              loading="lazy"
+                              src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[1]}`}
+                              width={480}
+                              height={600}
+                              alt={`${elm.product_name || "product"} alternate view`}
+                              className="pc__img pc__img-second"
+                              sizes="(max-width: 768px) 50vw, 33vw"
+                            />
+                          )}
+                        </>
+                      )}
+                    </Link>
+                    <div className="pc__labels-stack">
+                      {elm?.label_name && (
+                        <div
+                          style={{ backgroundColor: elm.label_color }}
+                          className="product-label text-uppercase text-white"
+                        >
+                          {elm?.label_name}
+                        </div>
+                      )}
+                      {elm.product_qty <= 0 ? (
+                        <div className="product-label label--out-of-stock">
+                          {t("Out Of Stock")}
+                        </div>
+                      ) : (
+                        elm.discount && (
+                          <div className="product-label label--sale">
+                            {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
+                          </div>
+                        )
+                      )}
+                    </div>
+                  </>
+                ) : (
                 <Swiper
                   slidesPerView={1}
                   className="swiper-container background-img js-swiper-slider"
@@ -251,12 +329,14 @@ export default function Style2({ category, subcategory, products: initialProduct
                         </div>
                       )}
                       {elm.product_qty <= 0 ? (
-                        <div className="product-label label--out-of-stock">{t("Out Of Stock")}</div>
+                        <div className="product-label label--out-of-stock">
+                          {t("Out Of Stock")}
+                        </div>
                       ) : (
                         elm.discount && (
-                          <div style={{ backgroundColor: '#198754' }} className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2">
-                            {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
-                          </div>
+                            <div style={{ backgroundColor: '#198754' }} className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2">
+                              {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
+                            </div>
                         )
                       )}
                       </SwiperSlide>
@@ -272,14 +352,27 @@ export default function Style2({ category, subcategory, products: initialProduct
                     </>
                   ) : null}
                 </Swiper>
+                )
               ) : (
                 <>
-                  <Link href={`/${locale}/shop/${removeSpecialCharactersAndAmp(category)}/${subcat}/${removeSpecialCharactersAndAmp(elm.permalink?.key)?.toLowerCase()}`}>
-                    <Image loading="lazy" src={`${process.env.NEXT_PUBLIC_API_URL}storage/${elm.image}`} width={800} height={1000} style={{ objectFit: 'cover', width: '100%', height: '100%' }} alt="featured product" />
+                  <Link
+                    className="featured-card__media-link"
+                    href={`/${locale}/shop/${removeSpecialCharactersAndAmp(category)}/${subcat}/${removeSpecialCharactersAndAmp(elm.permalink?.key)?.toLowerCase()}`}
+                  >
+                    <Image
+                      loading="lazy"
+                      src={`${process.env.NEXT_PUBLIC_API_URL}storage/${elm.image}`}
+                      width={800}
+                      height={1000}
+                      className="featured-card__img"
+                      sizes="(max-width: 768px) 50vw, 33vw"
+                      alt={elm?.product_name ? he.decode(elm.product_name) : "featured product"}
+                    />
                   </Link>
-                  <div className="content_abs content_bottom content_left content_bottom-lg content_left-lg">
+                  <div className="featured-card__overlay" aria-hidden="true" />
+                  <div className="content_abs content_bottom content_left content_bottom-lg content_left-lg featured-card__content">
                     <h2 className="fs-30 fw-normal text-uppercase mb-0 text-white cat-title">{elm?.product_name && he.decode(elm?.product_name)}</h2>
-                    <p className="mb-4 text-white">{t("Exclusive Launch")}</p>
+                    <p className="mb-3 text-white">{t("Exclusive Launch")}</p>
                     <Link className="featured-explore-link" href={`/${locale}/shop/${removeSpecialCharactersAndAmp(category)}/${subcat}/${removeSpecialCharactersAndAmp(elm.permalink?.key)?.toLowerCase()}`}>
                       <span>{t("Explore")}</span>
                     </Link>
@@ -331,7 +424,13 @@ export default function Style2({ category, subcategory, products: initialProduct
             </div>
             {i != 1 ? (
               <div className="pc__info position-relative">
-                {/* <p className="pc__category text-beige">{elm.category}</p> */}
+                {isBhTheme && category && (
+                  <div className="pc__category-wrap">
+                    <span className="pc__category-line pc__category-line--left" aria-hidden="true" />
+                    <p className="pc__category">{t(capitalizeEachWord(category.split("-").join(" ")))}</p>
+                    <span className="pc__category-line pc__category-line--right" aria-hidden="true" />
+                  </div>
+                )}
                 <h6 className="pc__title">
                   <Link
                     href={`/${locale}/shop/${removeSpecialCharactersAndAmp(
