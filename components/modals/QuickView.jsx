@@ -292,7 +292,7 @@ export default function QuickView() {
               </div>
             </div>
             <div className="product-single__detail">
-              <h1 className="product-single__name">{he.decode(quickViewItem.product_name)}</h1>
+              <h2 className="product-single__name">{he.decode(quickViewItem.product_name)}</h2>
               <div className="product-single__price">
                 { price(quickViewItem) }
               </div>
