@@ -19,13 +19,13 @@ import {
 import he from 'he';
 import Slider from "rc-slider";
 
-import {useLocale,useTranslations} from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMenu } from '@/context/MenuContext';
-import { 
-  removeSpecialCharactersAndAmp, 
-  sanitizeUrlParam, 
-  capitalizeEachWord, 
-  formatPrice 
+import {
+  removeSpecialCharactersAndAmp,
+  sanitizeUrlParam,
+  capitalizeEachWord,
+  formatPrice
 } from "@/utils/shop";
 import { useBhTheme } from "@/utils/bhTheme";
 import {
@@ -38,9 +38,9 @@ const ProductPrice = ({ elm, currency }) => {
   const currentUTC = new Date();
   const currentGST = new Date(currentUTC.getTime() + (4 * 60 * 60 * 1000));
   const current_date_time = currentGST.toISOString().slice(0, 19).replace("T", " ");
-  
-  const isDiscountActive = elm?.discount && 
-    new Date(current_date_time) >= new Date(elm.discount.start_date) && 
+
+  const isDiscountActive = elm?.discount &&
+    new Date(current_date_time) >= new Date(elm.discount.start_date) &&
     new Date(current_date_time) <= new Date(elm.discount.end_date);
 
   if (isDiscountActive) {
@@ -52,7 +52,7 @@ const ProductPrice = ({ elm, currency }) => {
     }
     return (
       <>
-        <span className="money price price-old">{formatPrice(elm.price, currency)}</span> 
+        <span className="money price price-old">{formatPrice(elm.price, currency)}</span>
         <span className="money price price-sale"> {formatPrice(discountedPrice, currency)}</span>
       </>
     );
@@ -60,7 +60,7 @@ const ProductPrice = ({ elm, currency }) => {
     const salePrice = elm.price - (elm.price / 100 * elm.sale_price);
     return (
       <>
-        <span className="money price price-old">{formatPrice(elm.price, currency)}</span> 
+        <span className="money price price-old">{formatPrice(elm.price, currency)}</span>
         <span className="money price price-sale"> {formatPrice(salePrice, currency)}</span>
       </>
     );
@@ -84,13 +84,13 @@ export default function Shop1({ search }) {
   const { isLoading: isMenuLoading, error: isMenuError, currency } = useMenu();
   const locale = useLocale();
   const isBhTheme = useBhTheme();
-  const { 
-    toggleWishlist, 
-    isAddedtoWishlist, 
-    addProductToCart, 
+  const {
+    toggleWishlist,
+    isAddedtoWishlist,
+    addProductToCart,
     isAddedToCartProducts,
     cartProducts,
-    setCartProducts 
+    setCartProducts
   } = useContextElement();
   const allViews = [2, 3, 4];
   const smallViews = [1, 2];
@@ -98,7 +98,7 @@ export default function Shop1({ search }) {
   const [selectedColView, setSelectedColView] = useState(3);
   const t = useTranslations();
   // Sorting function
-   const sortItems = (items, option) => {
+  const sortItems = (items, option) => {
     // console.log(items, option);
     switch (option) {
       case 'popularity':
@@ -131,7 +131,7 @@ export default function Shop1({ search }) {
     window.addEventListener("resize", updateViews);
     return () => window.removeEventListener("resize", updateViews);
   }, []);
-  
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [totalItems, setTotalItems] = useState(0);
@@ -202,22 +202,22 @@ export default function Shop1({ search }) {
 
 
 
-useEffect(() => {
-  const handleClickOutside = (event) => {
-    // Check if the click is outside the referenced element
-    if (ref.current && !ref.current.contains(event.target)) {
-      setIsDDActive(false);
-    }
-  };
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Check if the click is outside the referenced element
+      if (ref.current && !ref.current.contains(event.target)) {
+        setIsDDActive(false);
+      }
+    };
 
-  // Add event listener to document
-  document.addEventListener("click", handleClickOutside);
+    // Add event listener to document
+    document.addEventListener("click", handleClickOutside);
 
-  // Clean up the event listener on component unmount
-  return () => {
-    document.removeEventListener("click", handleClickOutside);
-  };
-}, []);
+    // Clean up the event listener on component unmount
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, []);
 
   const getProductQuantity = (id) => {
     const item = cartProducts.find(p => p.product_id === id);
@@ -229,7 +229,18 @@ useEffect(() => {
       return prev.map(p => {
         if (p.product_id === id) {
           const newQty = (p.quantity || 1) + delta;
-          return newQty > 0 ? { ...p, quantity: newQty } : null;
+          if (newQty <= 0) return null;
+
+          if (delta > 0) {
+            const live = products.find((prod) => prod.product_id === id);
+            const productQty = live?.product_qty ?? p.product_qty;
+            const maxOrderQty = live?.maximum_order_quantity ?? p.maximum_order_quantity;
+            const maxLimit = maxOrderQty && maxOrderQty > 0 ? maxOrderQty : productQty;
+            const withinStock = productQty === undefined || newQty <= productQty;
+            const withinLimit = maxLimit === undefined || newQty <= maxLimit;
+            if (!withinStock || !withinLimit) return p;
+          }
+          return { ...p, quantity: newQty };
         }
         return p;
       }).filter(Boolean);
@@ -246,7 +257,7 @@ useEffect(() => {
       .join("-")
       .toLowerCase();
 
-      const isSubcat = (cat, sub) =>
+  const isSubcat = (cat, sub) =>
     sub
       ? clean(sub.subcategory_name)
       : ["gift-sets", "hair-mist", "extrait-de-parfum"].includes(clean(cat))
@@ -255,7 +266,7 @@ useEffect(() => {
 
   const isSubcategory = (category, subcategory) => {
     if (subcategory) return sanitizeUrlParam(subcategory.subcategory_name);
-    
+
     const categorySlug = removeSpecialCharactersAndAmp(category);
     const categoryMap = {
       "gift-sets": "gift-sets",
@@ -267,7 +278,7 @@ useEffect(() => {
     return categoryMap[categorySlug] || "online-exclusive";
   }
 
-   
+
 
   const handleSortChange = (event) => {
     // setLoading(true);
@@ -281,7 +292,7 @@ useEffect(() => {
     // console.log(value);
     setPrice(value);
 
-    const filtered = products.filter(product => 
+    const filtered = products.filter(product =>
       product.price >= value[0] && product.price <= value[1]
     );
     // setFilteredProducts(filtered);
@@ -359,50 +370,50 @@ useEffect(() => {
       <section className="gift-shop shop-main container" ref={gridRef}>
         <div className="shop-toolbar">
           <div className="breadcrumb mb-0">
-            <BreadCumb category={null} subcategory={null}/>
+            <BreadCumb category={null} subcategory={null} />
           </div>          <div className="shop-acs d-flex align-items-center gap-3 position-relative" ref={ref}>
             <div className="search-field position-relative d-none d-md-block">
-              <input 
-                type="text" 
-                className="form-control border px-3 py-1" 
+              <input
+                type="text"
+                className="form-control border px-3 py-1"
                 placeholder={t("Search Products")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ 
-                  fontSize: '13px', 
-                  width: '200px', 
+                style={{
+                  fontSize: '13px',
+                  width: '200px',
                   backgroundColor: '#f8f9fa',
                   border: '1px solid #eee',
                   borderRadius: 0
                 }}
               />
-              <svg 
-                className="position-absolute top-50 translate-middle-y" 
-                style={{ [locale === 'ar' ? 'left' : 'right']: '12px', opacity: 0.4 }} 
+              <svg
+                className="position-absolute top-50 translate-middle-y"
+                style={{ [locale === 'ar' ? 'left' : 'right']: '12px', opacity: 0.4 }}
                 width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
               >
-                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
               </svg>
             </div>
 
-            <button 
+            <button
               className={`btn d-flex align-items-center text-uppercase fw-bold p-0 border-0 ${isDDActive ? 'text-dark' : 'text-secondary'}`}
               onClick={() => setIsDDActive(!isDDActive)}
               style={{ letterSpacing: '1px', fontSize: '14px' }}
               dir="ltr"
             >
               <svg className="me-2" width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M2 5h16M4 10h12M7 15h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                <path d="M2 5h16M4 10h12M7 15h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               </svg>
               {t("Filter")}
             </button>
 
             {isDDActive && (
-              <div 
-                className="filter-popup position-absolute top-100 mt-3 p-4 bg-white shadow-xl rounded-4 animate__animated animate__fadeInUp animate__faster" 
-                style={{ 
-                  zIndex: 1000, 
-                  width: '320px', 
+              <div
+                className="filter-popup position-absolute top-100 mt-3 p-4 bg-white shadow-xl rounded-4 animate__animated animate__fadeInUp animate__faster"
+                style={{
+                  zIndex: 1000,
+                  width: '320px',
                   [locale === 'ar' ? 'left' : 'right']: 0,
                   border: '1px solid #f0f0f0',
                   boxShadow: '0 10px 30px rgba(0,0,0,0.08)'
@@ -491,25 +502,25 @@ useEffect(() => {
         {/* Mobile Search Bar (Below toolbar) */}
         <div className="d-md-none mb-4">
           <div className="position-relative">
-            <input 
-              type="text" 
-              className="form-control border px-3 py-2 w-100" 
+            <input
+              type="text"
+              className="form-control border px-3 py-2 w-100"
               placeholder={t("Search Products")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ 
-                fontSize: '14px', 
+              style={{
+                fontSize: '14px',
                 backgroundColor: '#f8f9fa',
                 border: '1px solid #eee',
                 borderRadius: 0
               }}
             />
-            <svg 
-              className="position-absolute top-50 translate-middle-y" 
-              style={{ [locale === 'ar' ? 'left' : 'right']: '12px', opacity: 0.4 }} 
+            <svg
+              className="position-absolute top-50 translate-middle-y"
+              style={{ [locale === 'ar' ? 'left' : 'right']: '12px', opacity: 0.4 }}
               width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
             >
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
             </svg>
           </div>
         </div>
@@ -524,86 +535,86 @@ useEffect(() => {
             ))
           ) : (
             filteredProducts?.map((elm, i) => (
-            <div key={i} className="product-card-wrapper">
-              <div className={`product-card mb-3 mb-md-4 mb-xxl-5${isBhTheme ? " product-card--bh-theme" : ""}`}>
-                {isBhTheme && (
-                  <>
-                    <BhRibbonTopRight />
-                    <BhRibbonBottomLeft />
-                    <BhSkylineBackdrop />
-                  </>
-                )}
-                <div className="pc__img-wrapper">
-                  {isBhTheme ? (
+              <div key={i} className="product-card-wrapper">
+                <div className={`product-card mb-3 mb-md-4 mb-xxl-5${isBhTheme ? " product-card--bh-theme" : ""}`}>
+                  {isBhTheme && (
                     <>
-                      <Link
-                        className="pc__img-link"
-                        href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(' ').join('-').toLowerCase()}/${isSubcategory(elm.category_name.split(' ').join('-').toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(' ').join('-').toLowerCase()}`}
-                      >
-                        {elm?.images && (
-                          <>
-                            {JSON.parse(elm.images)[0] && (
-                              <Image
-                                loading="lazy"
-                                src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[0]}`}
-                                width={480}
-                                height={600}
-                                alt={elm.product_name || "img"}
-                                className="pc__img"
-                                sizes="(max-width: 768px) 50vw, 33vw"
-                              />
-                            )}
-                            {JSON.parse(elm.images)[1] && (
-                              <Image
-                                loading="lazy"
-                                src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[1]}`}
-                                width={480}
-                                height={600}
-                                alt={elm.product_name || "img"}
-                                className="pc__img pc__img-second"
-                                sizes="(max-width: 768px) 50vw, 33vw"
-                              />
-                            )}
-                          </>
-                        )}
-                      </Link>
-                      <div className="pc__labels-stack">
-                        {elm?.label_name && (
-                          <div
-                            style={{ backgroundColor: elm.label_color }}
-                            className="product-label text-uppercase text-white"
-                          >
-                            {elm?.label_name}
-                          </div>
-                        )}
-                        {elm.product_qty <= 0 ? (
-                          <div className="product-label label--out-of-stock">
-                            {t("Out Of Stock")}
-                          </div>
-                        ) : (
-                          elm.discount && (
-                            <div className="product-label label--sale">
-                              {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
-                            </div>
-                          )
-                        )}
-                      </div>
+                      <BhRibbonTopRight />
+                      <BhRibbonBottomLeft />
+                      <BhSkylineBackdrop />
                     </>
-                  ) : (
-                  <Swiper
-                    className="swiper swiper-container swiper-initialized swiper-horizontal swiper-backface-hidden background-img js-swiper-slider"
-                    slidesPerView={1}
-                    modules={[Navigation]}
-                    navigation={{
-                      prevEl: ".prev" + i,
-                      nextEl: ".next" + i,
-                    }}
-                  >
-                    {/* {elm?.images && JSON.parse(elm.images).map((image, ind) => ( */}
-                      <SwiperSlide key={i} className="swiper-slide">
-                        <Link href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(' ').join('-').toLowerCase()}/${isSubcategory(elm.category_name.split(' ').join('-').toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(' ').join('-').toLowerCase()}`}>
-                          {elm?.images &&
-                          // JSON.parse(elm.images).map((image, ind) => (
+                  )}
+                  <div className="pc__img-wrapper">
+                    {isBhTheme ? (
+                      <>
+                        <Link
+                          className="pc__img-link"
+                          href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(' ').join('-').toLowerCase()}/${isSubcategory(elm.category_name.split(' ').join('-').toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(' ').join('-').toLowerCase()}`}
+                        >
+                          {elm?.images && (
+                            <>
+                              {JSON.parse(elm.images)[0] && (
+                                <Image
+                                  loading="lazy"
+                                  src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[0]}`}
+                                  width={480}
+                                  height={600}
+                                  alt={elm.product_name || "img"}
+                                  className="pc__img"
+                                  sizes="(max-width: 768px) 50vw, 33vw"
+                                />
+                              )}
+                              {JSON.parse(elm.images)[1] && (
+                                <Image
+                                  loading="lazy"
+                                  src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[1]}`}
+                                  width={480}
+                                  height={600}
+                                  alt={elm.product_name || "img"}
+                                  className="pc__img pc__img-second"
+                                  sizes="(max-width: 768px) 50vw, 33vw"
+                                />
+                              )}
+                            </>
+                          )}
+                        </Link>
+                        <div className="pc__labels-stack">
+                          {elm?.label_name && (
+                            <div
+                              style={{ backgroundColor: elm.label_color }}
+                              className="product-label text-uppercase text-white"
+                            >
+                              {elm?.label_name}
+                            </div>
+                          )}
+                          {elm.product_qty <= 0 ? (
+                            <div className="product-label label--out-of-stock">
+                              {t("Out Of Stock")}
+                            </div>
+                          ) : (
+                            elm.discount && (
+                              <div className="product-label label--sale">
+                                {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
+                              </div>
+                            )
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <Swiper
+                        className="swiper swiper-container swiper-initialized swiper-horizontal swiper-backface-hidden background-img js-swiper-slider"
+                        slidesPerView={1}
+                        modules={[Navigation]}
+                        navigation={{
+                          prevEl: ".prev" + i,
+                          nextEl: ".next" + i,
+                        }}
+                      >
+                        {/* {elm?.images && JSON.parse(elm.images).map((image, ind) => ( */}
+                        <SwiperSlide key={i} className="swiper-slide">
+                          <Link href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(' ').join('-').toLowerCase()}/${isSubcategory(elm.category_name.split(' ').join('-').toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(' ').join('-').toLowerCase()}`}>
+                            {elm?.images &&
+                              // JSON.parse(elm.images).map((image, ind) => (
                               <>
                                 {JSON.parse(elm.images)[0] && <Image
                                   loading="lazy"
@@ -627,79 +638,79 @@ useEffect(() => {
                                 />
                                 }
                               </>
-                          // ))
-                          }
-                        </Link>
-                        {elm?.label_name && (
-                          <div
-                            style={{ backgroundColor: elm.label_color }}
-                            className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2"
-                          >
-                            { elm?.label_name }
-                          </div>
-                        )}
-                        {elm.product_qty <= 0 ? (
-                          <div className="product-label label--out-of-stock">
-                            {t("Out Of Stock")}
-                          </div>
-                        ) : (
-                         elm.discount && (
-                            <div style={{ backgroundColor: '#198754' }} className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2">
-                              {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
+                              // ))
+                            }
+                          </Link>
+                          {elm?.label_name && (
+                            <div
+                              style={{ backgroundColor: elm.label_color }}
+                              className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2"
+                            >
+                              {elm?.label_name}
                             </div>
-                          )
-                        )}
-                      </SwiperSlide>
-                    {/* ))} */}
+                          )}
+                          {elm.product_qty <= 0 ? (
+                            <div className="product-label label--out-of-stock">
+                              {t("Out Of Stock")}
+                            </div>
+                          ) : (
+                            elm.discount && (
+                              <div style={{ backgroundColor: '#198754' }} className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2">
+                                {elm.discount.discount_type === "percent" ? `Sale ${elm.discount.value}%` : "Sale"}
+                              </div>
+                            )
+                          )}
+                        </SwiperSlide>
+                        {/* ))} */}
 
-                    <span
-                      className={`cursor-pointer pc__img-prev ${"prev" + i} `}
-                    >
-                      <svg
-                        width="7"
-                        height="11"
-                        viewBox="0 0 7 11"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <use href="#icon_prev_sm" />
-                      </svg>
-                    </span>
-                    <span
-                      className={`cursor-pointer pc__img-next ${"next" + i} `}
-                    >
-                      <svg
-                        width="7"
-                        height="11"
-                        viewBox="0 0 7 11"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <use href="#icon_next_sm" />
-                      </svg>
-                    </span>
-                  </Swiper>
-                  )}
-                  <div className="product-card__actions">
-                    {getProductQuantity(elm.product_id) > 0 ? (
-                      <div className="pc__qty-selector--desktop">
-                        <button className="qty-btn" onClick={() => updateQuantity(elm.product_id, -1)} aria-label={t("Decrease quantity")}>−</button>
-                        <span className="qty-value">{getProductQuantity(elm.product_id)}</span>
-                        <button className="qty-btn" onClick={() => updateQuantity(elm.product_id, 1)} aria-label={t("Increase quantity")}>+</button>
-                      </div>
-                    ) : elm.product_qty > 0 ? (
-                      <button
-                        className="btn btn-primary js-add-cart"
-                        onClick={() => addProductToCart({...elm, category_name: elm.category_name, subcategory_name: elm.subcategory?.subcategory_name})}
-                        title={t("Add To Cart")}
-                      >
-                        {t("Add To Cart")}
-                      </button>
-                    ) : (
-                      <button className="btn btn-out-of-stock" disabled>
-                        {t("Out Of Stock")}
-                      </button>
+                        <span
+                          className={`cursor-pointer pc__img-prev ${"prev" + i} `}
+                        >
+                          <svg
+                            width="7"
+                            height="11"
+                            viewBox="0 0 7 11"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <use href="#icon_prev_sm" />
+                          </svg>
+                        </span>
+                        <span
+                          className={`cursor-pointer pc__img-next ${"next" + i} `}
+                        >
+                          <svg
+                            width="7"
+                            height="11"
+                            viewBox="0 0 7 11"
+                            xmlns="http://www.w3.org/2000/svg"
+                          >
+                            <use href="#icon_next_sm" />
+                          </svg>
+                        </span>
+                      </Swiper>
                     )}
-                  </div>
-                  {/* {elm.product_qty > 0 && <button
+                    <div className="product-card__actions">
+                      {getProductQuantity(elm.product_id) > 0 ? (
+                        <div className="pc__qty-selector--desktop">
+                          <button className="qty-btn" onClick={() => updateQuantity(elm.product_id, -1)} aria-label={t("Decrease quantity")}>−</button>
+                          <span className="qty-value">{getProductQuantity(elm.product_id)}</span>
+                          <button className="qty-btn" onClick={() => updateQuantity(elm.product_id, 1)} aria-label={t("Increase quantity")}>+</button>
+                        </div>
+                      ) : elm.product_qty > 0 ? (
+                        <button
+                          className="btn btn-primary js-add-cart"
+                          onClick={() => addProductToCart({ ...elm, category_name: elm.category_name, subcategory_name: elm.subcategory?.subcategory_name })}
+                          title={t("Add To Cart")}
+                        >
+                          {t("Add To Cart")}
+                        </button>
+                      ) : (
+                        <button className="btn btn-out-of-stock" disabled>
+                          {t("Out Of Stock")}
+                        </button>
+                      )}
+                    </div>
+                    {/* {elm.product_qty > 0 && <button
                     className="pc__atc btn anim_appear-bottom btn position-absolute border-0 text-uppercase fw-medium js-add-cart js-open-aside"
                     onClick={() => addProductToCart(elm)}
                     title={
@@ -712,75 +723,75 @@ useEffect(() => {
                       ? "Already Added"
                       : "Add To Cart"}
                   </button>} */}
-                </div>
-
-                <div className="pc__info position-relative">
-                  {isBhTheme ? (
-                    <div className="pc__category-wrap">
-                      <span className="pc__category-line pc__category-line--left" aria-hidden="true" />
-                      <p className="pc__category">{t(elm.category_name)}</p>
-                      <span className="pc__category-line pc__category-line--right" aria-hidden="true" />
-                    </div>
-                  ) : (
-                    <p className="pc__category">{t(elm.category_name)}</p>
-                  )}
-                  <h6 className="pc__title">
-                   <Link
-                      href={`/${locale}/shop/${clean(
-                        elm.category_name
-                      )}/${isSubcat(
-                        elm.category_name,
-                        elm.subcategory
-                      )}/${clean(elm.product_name)}`}
-                    >
-                      {locale === 'ar' ? he.decode(elm?.product_name_ar || t(he.decode(elm?.product_name))) : he.decode(elm?.product_name || "")}
-                    </Link>
-                  </h6>
-                  <div className="product-card__price d-flex">
-                    <ProductPrice elm={elm} currency={currency} />
                   </div>
-                  
-                  {getProductQuantity(elm.product_id) > 0 ? (
-                    <div className="pc__qty-selector">
-                      <button 
-                        className="qty-btn" 
-                        onClick={() => updateQuantity(elm.product_id, -1)}
-                        aria-label={t("Decrease quantity")}
+
+                  <div className="pc__info position-relative">
+                    {isBhTheme ? (
+                      <div className="pc__category-wrap">
+                        <span className="pc__category-line pc__category-line--left" aria-hidden="true" />
+                        <p className="pc__category">{t(elm.category_name)}</p>
+                        <span className="pc__category-line pc__category-line--right" aria-hidden="true" />
+                      </div>
+                    ) : (
+                      <p className="pc__category">{t(elm.category_name)}</p>
+                    )}
+                    <h6 className="pc__title">
+                      <Link
+                        href={`/${locale}/shop/${clean(
+                          elm.category_name
+                        )}/${isSubcat(
+                          elm.category_name,
+                          elm.subcategory
+                        )}/${clean(elm.product_name)}`}
                       >
-                        −
-                      </button>
-                      <span className="qty-value">{getProductQuantity(elm.product_id)}</span>
-                      <button 
-                        className="qty-btn" 
-                        onClick={() => updateQuantity(elm.product_id, 1)}
-                        aria-label={t("Increase quantity")}
-                      >
-                        +
-                      </button>
+                        {locale === 'ar' ? he.decode(elm?.product_name_ar || t(he.decode(elm?.product_name))) : he.decode(elm?.product_name || "")}
+                      </Link>
+                    </h6>
+                    <div className="product-card__price d-flex">
+                      <ProductPrice elm={elm} currency={currency} />
                     </div>
-                  ) : elm?.product_qty > 0 ? (
-                    <button
-                      className="pc__atc-mobile"
-                      onClick={() => addProductToCart({...elm, category_name: elm.category_name, subcategory_name: elm.subcategory?.subcategory_name})}
-                      aria-label={t("Add {name} to cart", { name: elm.product_name })}
-                    >
-                      {t("Add To Cart")}
-                    </button>
-                  ) : (
-                    <button className="pc__atc-mobile pc__atc-mobile--oos" disabled>
-                      {t("Out Of Stock")}
-                    </button>
-                  )}
+
+                    {getProductQuantity(elm.product_id) > 0 ? (
+                      <div className="pc__qty-selector">
+                        <button
+                          className="qty-btn"
+                          onClick={() => updateQuantity(elm.product_id, -1)}
+                          aria-label={t("Decrease quantity")}
+                        >
+                          −
+                        </button>
+                        <span className="qty-value">{getProductQuantity(elm.product_id)}</span>
+                        <button
+                          className="qty-btn"
+                          onClick={() => updateQuantity(elm.product_id, 1)}
+                          aria-label={t("Increase quantity")}
+                        >
+                          +
+                        </button>
+                      </div>
+                    ) : elm?.product_qty > 0 ? (
+                      <button
+                        className="pc__atc-mobile"
+                        onClick={() => addProductToCart({ ...elm, category_name: elm.category_name, subcategory_name: elm.subcategory?.subcategory_name })}
+                        aria-label={t("Add {name} to cart", { name: elm.product_name })}
+                      >
+                        {t("Add To Cart")}
+                      </button>
+                    ) : (
+                      <button className="pc__atc-mobile pc__atc-mobile--oos" disabled>
+                        {t("Out Of Stock")}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
             ))
           )}
         </div>
         {/* <!-- /.products-grid row --> */}
         {/* {loading && <p>Loading...</p>} */}
         {!loading && <p className="mb-5 text-center fw-medium">{t("Showing")} {filteredProducts.length} {t("items")}</p>}
-        
+
         {loading && <Pagination1 />}
 
         {/* <div className="text-center">

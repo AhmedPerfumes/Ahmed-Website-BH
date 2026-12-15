@@ -9,11 +9,11 @@ import Pagination2 from "@/components/common/Pagination2";
 import { useLocale, useTranslations } from "next-intl";
 import { useMenu } from "@/context/MenuContext";
 import Link from "next/link";
-import { 
-  removeSpecialCharactersAndAmp, 
+import {
+  removeSpecialCharactersAndAmp,
   isSubcategory,
   sanitizeUrlParam,
-  formatPrice 
+  formatPrice
 } from "@/utils/shop";
 import { useRef } from "react";
 import { sortingOptions } from "@/data/products/productCategories";
@@ -30,9 +30,9 @@ const ProductPrice = ({ elm, currency }) => {
   const currentUTC = new Date();
   const currentGST = new Date(currentUTC.getTime() + (4 * 60 * 60 * 1000));
   const current_date_time = currentGST.toISOString().slice(0, 19).replace("T", " ");
-  
-  const isDiscountActive = elm?.discount && 
-    new Date(current_date_time) >= new Date(elm.discount.start_date) && 
+
+  const isDiscountActive = elm?.discount &&
+    new Date(current_date_time) >= new Date(elm.discount.start_date) &&
     new Date(current_date_time) <= new Date(elm.discount.end_date);
 
   if (isDiscountActive) {
@@ -44,7 +44,7 @@ const ProductPrice = ({ elm, currency }) => {
     }
     return (
       <>
-        <span className="money price price-old">{formatPrice(elm.price, currency)}</span> 
+        <span className="money price price-old">{formatPrice(elm.price, currency)}</span>
         <span className="money price price-sale"> {formatPrice(discountedPrice, currency)}</span>
       </>
     );
@@ -52,7 +52,7 @@ const ProductPrice = ({ elm, currency }) => {
     const salePrice = elm.price - (elm.price / 100 * elm.sale_price);
     return (
       <>
-        <span className="money price price-old">{formatPrice(elm.price, currency)}</span> 
+        <span className="money price price-old">{formatPrice(elm.price, currency)}</span>
         <span className="money price price-sale"> {formatPrice(salePrice, currency)}</span>
       </>
     );
@@ -77,11 +77,11 @@ function DiscountGrid({ title, onlyDiscounted = false }) {
   const { isLoading: isMenuLoading, error: isMenuError, currency } = useMenu();
   const locale = useLocale();
   const isBhTheme = useBhTheme();
-  const { 
-    addProductToCart, 
+  const {
+    addProductToCart,
     isAddedToCartProducts,
     cartProducts,
-    setCartProducts 
+    setCartProducts
   } = useContextElement();
 
   const [loading, setLoading] = useState(true);
@@ -142,7 +142,7 @@ function DiscountGrid({ title, onlyDiscounted = false }) {
         const data = result.data || [];
         const norm = data.map((p) => ({ ...p, price: Number(p.price) }));
         const calculatedMax = norm.length > 0 ? Math.ceil(Math.max(...norm.map(p => p.price))) : 500;
-        
+
         setMaxPrice(calculatedMax);
         setPrice([0, calculatedMax]);
         setProducts(norm);
@@ -159,7 +159,7 @@ function DiscountGrid({ title, onlyDiscounted = false }) {
 
   const isSubcategory = (category, subcategory) => {
     if (subcategory) return sanitizeUrlParam(subcategory.subcategory_name);
-    
+
     const categorySlug = removeSpecialCharactersAndAmp(category);
     const categoryMap = {
       "gift-sets": "gift-sets",
@@ -182,7 +182,18 @@ function DiscountGrid({ title, onlyDiscounted = false }) {
       return prev.map(p => {
         if (p.product_id === id) {
           const newQty = (p.quantity || 1) + delta;
-          return newQty > 0 ? { ...p, quantity: newQty } : null;
+          if (newQty <= 0) return null;
+
+          if (delta > 0) {
+            const live = products.find((prod) => prod.product_id === id);
+            const productQty = live?.product_qty ?? p.product_qty;
+            const maxOrderQty = live?.maximum_order_quantity ?? p.maximum_order_quantity;
+            const maxLimit = maxOrderQty && maxOrderQty > 0 ? maxOrderQty : productQty;
+            const withinStock = productQty === undefined || newQty <= productQty;
+            const withinLimit = maxLimit === undefined || newQty <= maxLimit;
+            if (!withinStock || !withinLimit) return p;
+          }
+          return { ...p, quantity: newQty };
         }
         return p;
       }).filter(Boolean);
@@ -200,7 +211,7 @@ function DiscountGrid({ title, onlyDiscounted = false }) {
         const translatedName = t(he.decode(p.product_name)).toLowerCase();
         return translatedName.includes(searchTerm.toLowerCase());
       });
-    
+
     return sortItems(filtered, sortOption);
   }, [products, price, sortOption, onlyDiscounted, searchTerm, t]);
 
@@ -215,50 +226,50 @@ function DiscountGrid({ title, onlyDiscounted = false }) {
     <section className="container py-4" ref={gridRef}>
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2 className="section-title fw-normal mb-0">{title}</h2>
-        
+
         <div className="shop-acs d-flex align-items-center gap-3 position-relative" ref={ref}>
           <div className="search-field position-relative d-none d-md-block">
-            <input 
-              type="text" 
-              className="form-control border px-3 py-1" 
+            <input
+              type="text"
+              className="form-control border px-3 py-1"
               placeholder={t("Search Products")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              style={{ 
-                fontSize: '13px', 
-                width: '180px', 
+              style={{
+                fontSize: '13px',
+                width: '180px',
                 backgroundColor: '#f8f9fa',
                 border: '1px solid #eee',
                 borderRadius: 0
               }}
             />
-            <svg 
-              className="position-absolute top-50 translate-middle-y" 
-              style={{ [locale === 'ar' ? 'left' : 'right']: '12px', opacity: 0.4 }} 
+            <svg
+              className="position-absolute top-50 translate-middle-y"
+              style={{ [locale === 'ar' ? 'left' : 'right']: '12px', opacity: 0.4 }}
               width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
             >
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
             </svg>
           </div>
 
-          <button 
+          <button
             className={`btn d-flex align-items-center text-uppercase fw-bold p-0 border-0 ${isDDActive ? 'text-dark' : 'text-secondary'}`}
             onClick={() => setIsDDActive(!isDDActive)}
             style={{ letterSpacing: '1px', fontSize: '14px' }}
             dir="ltr"
           >
             <svg className="me-2" width="18" height="18" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M2 5h16M4 10h12M7 15h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+              <path d="M2 5h16M4 10h12M7 15h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
             {t("Filter")}
           </button>
 
           {isDDActive && (
-            <div 
-              className="filter-popup position-absolute top-100 mt-3 p-4 bg-white shadow-xl rounded-4 animate__animated animate__fadeInUp animate__faster" 
-              style={{ 
-                zIndex: 1000, 
-                width: '320px', 
+            <div
+              className="filter-popup position-absolute top-100 mt-3 p-4 bg-white shadow-xl rounded-4 animate__animated animate__fadeInUp animate__faster"
+              style={{
+                zIndex: 1000,
+                width: '320px',
                 [locale === 'ar' ? 'left' : 'right']: 0,
                 border: '1px solid #f0f0f0',
                 boxShadow: '0 10px 30px rgba(0,0,0,0.08)'
@@ -347,241 +358,241 @@ function DiscountGrid({ title, onlyDiscounted = false }) {
       <div className={`products-grid row row-cols-2 row-cols-md-3 row-cols-lg-${selectedColView}`}>
 
         {loading || isMenuLoading ? (
-            Array.from({ length: 12 }).map((_, i) => (
-              <ProductCardSkeleton key={i} />
-            ))
-          ) : (
-            currentProducts.map((elm, i) => (
-          <div key={i} className="product-card-wrapper">
-            <div className={`product-card mb-3 mb-md-4 mb-xxl-5${isBhTheme ? " product-card--bh-theme" : ""}`}>
-              {isBhTheme && (
-                <>
-                  <BhRibbonTopRight />
-                  <BhRibbonBottomLeft />
-                  <BhSkylineBackdrop />
-                </>
-              )}
-              <div className="pc__img-wrapper">
-                {isBhTheme ? (
+          Array.from({ length: 12 }).map((_, i) => (
+            <ProductCardSkeleton key={i} />
+          ))
+        ) : (
+          currentProducts.map((elm, i) => (
+            <div key={i} className="product-card-wrapper">
+              <div className={`product-card mb-3 mb-md-4 mb-xxl-5${isBhTheme ? " product-card--bh-theme" : ""}`}>
+                {isBhTheme && (
                   <>
-                    <Link
-                      className="pc__img-link"
-                      href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(" ").join("-").toLowerCase()}/${isSubcategory(elm.category_name.split(" ").join("-").toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(" ").join("-").toLowerCase()}`}
-                    >
-                      {elm?.images && (
-                        <>
-                          {JSON.parse(elm.images)[0] && (
-                            <Image
-                              loading="lazy"
-                              src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[0]}`}
-                              width={480}
-                              height={600}
-                              alt={elm.product_name}
-                              className="pc__img"
-                              sizes="(max-width: 768px) 50vw, 33vw"
-                            />
-                          )}
-                          {JSON.parse(elm.images)[1] && (
-                            <Image
-                              loading="lazy"
-                              src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[1]}`}
-                              width={480}
-                              height={600}
-                              alt={elm.product_name}
-                              className="pc__img pc__img-second"
-                              sizes="(max-width: 768px) 50vw, 33vw"
-                            />
-                          )}
-                        </>
-                      )}
-                    </Link>
-                    <div className="pc__labels-stack">
-                      {elm.label_name && (
-                        <div
-                          style={{ backgroundColor: elm.label_color }}
-                          className="product-label text-uppercase text-white"
-                        >
-                          {elm.label_name}
-                        </div>
-                      )}
-                      {elm.product_qty <= 0 ? (
-                        <div className="product-label label--out-of-stock">
-                          {t("Out Of Stock")}
-                        </div>
-                      ) : (
-                        elm.discount && (
-                          <div className="product-label label--sale">
-                            {t("Sale")} {elm.discount.value}%
-                          </div>
-                        )
-                      )}
-                    </div>
+                    <BhRibbonTopRight />
+                    <BhRibbonBottomLeft />
+                    <BhSkylineBackdrop />
                   </>
-                ) : (
-                <Swiper 
-                  className="swiper swiper-container swiper-initialized swiper-horizontal swiper-backface-hidden background-img js-swiper-slider" 
-                  slidesPerView={1} 
-                >
-                  <SwiperSlide className="swiper-slide">
+                )}
+                <div className="pc__img-wrapper">
+                  {isBhTheme ? (
+                    <>
+                      <Link
+                        className="pc__img-link"
+                        href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(" ").join("-").toLowerCase()}/${isSubcategory(elm.category_name.split(" ").join("-").toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(" ").join("-").toLowerCase()}`}
+                      >
+                        {elm?.images && (
+                          <>
+                            {JSON.parse(elm.images)[0] && (
+                              <Image
+                                loading="lazy"
+                                src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[0]}`}
+                                width={480}
+                                height={600}
+                                alt={elm.product_name}
+                                className="pc__img"
+                                sizes="(max-width: 768px) 50vw, 33vw"
+                              />
+                            )}
+                            {JSON.parse(elm.images)[1] && (
+                              <Image
+                                loading="lazy"
+                                src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[1]}`}
+                                width={480}
+                                height={600}
+                                alt={elm.product_name}
+                                className="pc__img pc__img-second"
+                                sizes="(max-width: 768px) 50vw, 33vw"
+                              />
+                            )}
+                          </>
+                        )}
+                      </Link>
+                      <div className="pc__labels-stack">
+                        {elm.label_name && (
+                          <div
+                            style={{ backgroundColor: elm.label_color }}
+                            className="product-label text-uppercase text-white"
+                          >
+                            {elm.label_name}
+                          </div>
+                        )}
+                        {elm.product_qty <= 0 ? (
+                          <div className="product-label label--out-of-stock">
+                            {t("Out Of Stock")}
+                          </div>
+                        ) : (
+                          elm.discount && (
+                            <div className="product-label label--sale">
+                              {t("Sale")} {elm.discount.value}%
+                            </div>
+                          )
+                        )}
+                      </div>
+                    </>
+                  ) : (
+                    <Swiper
+                      className="swiper swiper-container swiper-initialized swiper-horizontal swiper-backface-hidden background-img js-swiper-slider"
+                      slidesPerView={1}
+                    >
+                      <SwiperSlide className="swiper-slide">
+                        <Link
+                          href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(" ").join("-").toLowerCase()}/${isSubcategory(elm.category_name.split(" ").join("-").toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(" ").join("-").toLowerCase()}`}
+                        >
+                          {elm?.images && (
+                            <>
+                              {JSON.parse(elm.images)[0] && (
+                                <Image
+                                  loading="lazy"
+                                  src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[0]}`}
+                                  width={480}
+                                  height={600}
+                                  alt={elm.product_name}
+                                  className="pc__img"
+                                  sizes="(max-width: 768px) 50vw, 33vw"
+                                />
+                              )}
+                              {JSON.parse(elm.images)[1] && (
+                                <Image
+                                  loading="lazy"
+                                  src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[1]}`}
+                                  width={480}
+                                  height={600}
+                                  alt={elm.product_name}
+                                  className="pc__img pc__img-second"
+                                  sizes="(max-width: 768px) 50vw, 33vw"
+                                />
+                              )}
+                            </>
+                          )}
+                        </Link>
+                        {elm.label_name && (
+                          <div
+                            style={{ backgroundColor: elm.label_color }}
+                            className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2"
+                          >
+                            {elm.label_name}
+                          </div>
+                        )}
+
+                        {elm.product_qty <= 0 ? (
+                          <div className="product-label label--out-of-stock">
+                            {t("Out Of Stock")}
+                          </div>
+                        ) : (
+                          elm.discount && (
+                            <div className="product-label label--sale">
+                              {t("Sale")} {elm.discount.value}%
+                            </div>
+                          )
+                        )}
+                      </SwiperSlide>
+                    </Swiper>
+                  )}
+                  <div className="product-card__actions">
+                    {getProductQuantity(elm.product_id) > 0 ? (
+                      <div className="pc__qty-selector--desktop">
+                        <button className="qty-btn" onClick={() => updateQuantity(elm.product_id, -1)} aria-label={t("Decrease quantity")}>−</button>
+                        <span className="qty-value">{getProductQuantity(elm.product_id)}</span>
+                        <button className="qty-btn" onClick={() => updateQuantity(elm.product_id, 1)} aria-label={t("Increase quantity")}>+</button>
+                      </div>
+                    ) : elm.product_qty > 0 ? (
+                      <button
+                        className="btn btn-primary js-add-cart"
+                        onClick={() => addProductToCart({ ...elm, category_name: elm.category_name, subcategory_name: elm.subcategory?.subcategory_name })}
+                        title={t("Add To Cart")}
+                      >
+                        {t("Add To Cart")}
+                      </button>
+                    ) : (
+                      <button className="btn btn-out-of-stock" disabled>
+                        {t("Out Of Stock")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="pc__info position-relative">
+                  {isBhTheme ? (
+                    <div className="pc__category-wrap">
+                      <span className="pc__category-line pc__category-line--left" aria-hidden="true" />
+                      <p className="pc__category">{t(elm.category_name)}</p>
+                      <span className="pc__category-line pc__category-line--right" aria-hidden="true" />
+                    </div>
+                  ) : (
+                    <p className="pc__category">{t(elm.category_name)}</p>
+                  )}
+                  <h6 className="pc__title">
                     <Link
                       href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(" ").join("-").toLowerCase()}/${isSubcategory(elm.category_name.split(" ").join("-").toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(" ").join("-").toLowerCase()}`}
                     >
-                      {elm?.images && (
-                        <>
-                          {JSON.parse(elm.images)[0] && (
-                            <Image
-                              loading="lazy"
-                              src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[0]}`}
-                              width={480}
-                              height={600}
-                              alt={elm.product_name}
-                              className="pc__img"
-                              sizes="(max-width: 768px) 50vw, 33vw"
-                            />
-                          )}
-                          {JSON.parse(elm.images)[1] && (
-                            <Image
-                              loading="lazy"
-                              src={`${process.env.NEXT_PUBLIC_API_URL}storage/${JSON.parse(elm.images)[1]}`}
-                              width={480}
-                              height={600}
-                              alt={elm.product_name}
-                              className="pc__img pc__img-second"
-                              sizes="(max-width: 768px) 50vw, 33vw"
-                            />
-                          )}
-                        </>
-                      )}
+                      {locale === 'ar' ? he.decode(elm?.product_name_ar || t(he.decode(elm?.product_name))) : he.decode(elm?.product_name || "")}
                     </Link>
-                    {elm.label_name && (
-                      <div
-                        style={{ backgroundColor: elm.label_color }}
-                        className="product-label text-uppercase text-white top-0 left-0 mt-2 mx-2"
-                      >
-                        {elm.label_name}
-                      </div>
-                    )}
+                  </h6>
 
-                    {elm.product_qty <= 0 ? (
-                      <div className="product-label label--out-of-stock">
-                        {t("Out Of Stock")}
-                      </div>
-                    ) : (
-                      elm.discount && (
-                        <div className="product-label label--sale">
-                          {t("Sale")} {elm.discount.value}%
-                        </div>
-                      )
-                    )}
-                  </SwiperSlide>
-                </Swiper>
-                )}
-                <div className="product-card__actions">
+                  <div className="product-card__price d-flex">
+                    <ProductPrice elm={elm} currency={currency} />
+                  </div>
+
                   {getProductQuantity(elm.product_id) > 0 ? (
-                    <div className="pc__qty-selector--desktop">
-                      <button className="qty-btn" onClick={() => updateQuantity(elm.product_id, -1)} aria-label={t("Decrease quantity")}>−</button>
+                    <div className="pc__qty-selector">
+                      <button
+                        className="qty-btn"
+                        onClick={() => updateQuantity(elm.product_id, -1)}
+                        aria-label={t("Decrease quantity")}
+                      >
+                        −
+                      </button>
                       <span className="qty-value">{getProductQuantity(elm.product_id)}</span>
-                      <button className="qty-btn" onClick={() => updateQuantity(elm.product_id, 1)} aria-label={t("Increase quantity")}>+</button>
+                      <button
+                        className="qty-btn"
+                        onClick={() => updateQuantity(elm.product_id, 1)}
+                        aria-label={t("Increase quantity")}
+                      >
+                        +
+                      </button>
                     </div>
-                  ) : elm.product_qty > 0 ? (
+                  ) : elm?.product_qty > 0 ? (
                     <button
-                      className="btn btn-primary js-add-cart"
-                      onClick={() => addProductToCart({...elm, category_name: elm.category_name, subcategory_name: elm.subcategory?.subcategory_name})}
-                      title={t("Add To Cart")}
+                      className="pc__atc-mobile"
+                      onClick={() => addProductToCart({ ...elm, category_name: elm.category_name, subcategory_name: elm.subcategory?.subcategory_name })}
+                      aria-label={t("Add {name} to cart", { name: elm.product_name })}
                     >
                       {t("Add To Cart")}
                     </button>
                   ) : (
-                    <button className="btn btn-out-of-stock" disabled>
+                    <button className="pc__atc-mobile pc__atc-mobile--oos" disabled>
                       {t("Out Of Stock")}
                     </button>
                   )}
                 </div>
               </div>
-
-              <div className="pc__info position-relative">
-                {isBhTheme ? (
-                  <div className="pc__category-wrap">
-                    <span className="pc__category-line pc__category-line--left" aria-hidden="true" />
-                    <p className="pc__category">{t(elm.category_name)}</p>
-                    <span className="pc__category-line pc__category-line--right" aria-hidden="true" />
-                  </div>
-                ) : (
-                  <p className="pc__category">{t(elm.category_name)}</p>
-                )}
-                <h6 className="pc__title">
-                  <Link
-                    href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(" ").join("-").toLowerCase()}/${isSubcategory(elm.category_name.split(" ").join("-").toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(" ").join("-").toLowerCase()}`}
-                  >
-                     {locale === 'ar' ? he.decode(elm?.product_name_ar || t(he.decode(elm?.product_name))) : he.decode(elm?.product_name || "")}
-                  </Link>
-                </h6>
-
-                <div className="product-card__price d-flex">
-                  <ProductPrice elm={elm} currency={currency} />
-                </div>
-
-                {getProductQuantity(elm.product_id) > 0 ? (
-                  <div className="pc__qty-selector">
-                    <button 
-                      className="qty-btn" 
-                      onClick={() => updateQuantity(elm.product_id, -1)}
-                      aria-label={t("Decrease quantity")}
-                    >
-                      −
-                    </button>
-                    <span className="qty-value">{getProductQuantity(elm.product_id)}</span>
-                    <button 
-                      className="qty-btn" 
-                      onClick={() => updateQuantity(elm.product_id, 1)}
-                      aria-label={t("Increase quantity")}
-                    >
-                      +
-                    </button>
-                  </div>
-                ) : elm?.product_qty > 0 ? (
-                  <button
-                    className="pc__atc-mobile"
-                    onClick={() => addProductToCart({...elm, category_name: elm.category_name, subcategory_name: elm.subcategory?.subcategory_name})}
-                    aria-label={t("Add {name} to cart", { name: elm.product_name })}
-                  >
-                    {t("Add To Cart")}
-                  </button>
-                ) : (
-                  <button className="pc__atc-mobile pc__atc-mobile--oos" disabled>
-                    {t("Out Of Stock")}
-                  </button>
-                )}
-              </div>
             </div>
-          </div>
-        ))
-      )}
+          ))
+        )}
 
       </div>
 
       {/* Mobile Search Bar (Below toolbar) */}
       <div className="d-md-none mb-4">
         <div className="position-relative">
-          <input 
-            type="text" 
-            className="form-control border px-3 py-2 w-100" 
+          <input
+            type="text"
+            className="form-control border px-3 py-2 w-100"
             placeholder={t("Search Products")}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ 
-              fontSize: '14px', 
+            style={{
+              fontSize: '14px',
               backgroundColor: '#f8f9fa',
               border: '1px solid #eee',
               borderRadius: 0
             }}
           />
-          <svg 
-            className="position-absolute top-50 translate-middle-y" 
-            style={{ [locale === 'ar' ? 'left' : 'right']: '12px', opacity: 0.4 }} 
+          <svg
+            className="position-absolute top-50 translate-middle-y"
+            style={{ [locale === 'ar' ? 'left' : 'right']: '12px', opacity: 0.4 }}
             width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
           >
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
           </svg>
         </div>
       </div>
@@ -594,9 +605,9 @@ function DiscountGrid({ title, onlyDiscounted = false }) {
 
       {/* ✅ Premium Pagination Controls */}
       {totalPages > 1 && (
-        <Pagination2 
-          totalPages={totalPages} 
-          currentPage={page} 
+        <Pagination2
+          totalPages={totalPages}
+          currentPage={page}
           onPageChange={(p) => {
             setPage(p);
             gridRef.current?.scrollIntoView({ behavior: 'smooth' });
