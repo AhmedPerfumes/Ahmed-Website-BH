@@ -232,12 +232,14 @@ export default function Shop1({ search }) {
           if (newQty <= 0) return null;
 
           if (delta > 0) {
-            const live = products.find((prod) => prod.product_id === id);
-            const productQty = live?.product_qty ?? p.product_qty;
-            const maxOrderQty = live?.maximum_order_quantity ?? p.maximum_order_quantity;
-            const maxLimit = maxOrderQty && maxOrderQty > 0 ? maxOrderQty : productQty;
-            const withinStock = productQty === undefined || newQty <= productQty;
-            const withinLimit = maxLimit === undefined || newQty <= maxLimit;
+            const live = products.find((prod) => Number(prod.product_id) === Number(id));
+            const rawStock = live?.product_qty ?? p.product_qty;
+            const rawMaxOrder = live?.maximum_order_quantity ?? p.maximum_order_quantity;
+            const productQty = rawStock !== undefined && rawStock !== null ? Number(rawStock) : undefined;
+            const maxOrderQty = rawMaxOrder !== undefined && rawMaxOrder !== null ? Number(rawMaxOrder) : 0;
+            const maxLimit = maxOrderQty > 0 ? maxOrderQty : productQty;
+            const withinStock = productQty === undefined || Number.isNaN(productQty) || newQty <= productQty;
+            const withinLimit = maxLimit === undefined || Number.isNaN(maxLimit) || newQty <= maxLimit;
             if (!withinStock || !withinLimit) return p;
           }
           return { ...p, quantity: newQty };

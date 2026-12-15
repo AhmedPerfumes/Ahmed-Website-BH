@@ -972,7 +972,14 @@ footer {
   }
 }
 
-/* Bahrain National Day Theme Mobile Quantity Selector Override */
+/* Bahrain National Day Theme Carousel & Mobile Quantity Selector Override */
+.swiper-slide.product-card--bh-theme {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  align-items: stretch !important;
+  box-sizing: border-box;
+}
+
 .product-card--bh-theme {
   .pc__qty-selector {
     border: 1px solid rgba(191, 149, 63, 0.55) !important;
