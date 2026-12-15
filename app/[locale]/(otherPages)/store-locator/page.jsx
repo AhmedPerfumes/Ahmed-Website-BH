@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
       ? "اعثر على أقرب فرع لأحمد المغربي للعطور في البحرين، واكتشف العطور الفاخرة، والعطور العربية، والعود، وروائحنا المميزة."
       : "Find your nearest Ahmed Al Maghribi Perfumes store in BH and explore luxury perfumes, Arabian fragrances, oud and signature scents.",
     icons: {
-      icon: "/assets/images/ahmed-favicon.png",
+      icon: "/assets/images/ahmed-favicons.png",
     },
     alternates: {
       canonical: canonicalUrl,

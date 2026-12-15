@@ -174,6 +174,9 @@ export async function generateMetadata({ params }) {
             metadataBase: new URL(baseUrl),
             title: seoTitle ? `${seoTitle}` : "Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
             description: seoDescription ? seoDescription.replace(/<\/?[^>]+(>|$)/g, "").trim() : "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.",
+            icons: {
+              icon: "/assets/images/ahmed-favicons.png",
+            },
             alternates: {
               canonical: canonicalUrl,
               languages: {

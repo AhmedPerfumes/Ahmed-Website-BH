@@ -18,6 +18,8 @@ import MobileFooter2 from "@/components/footers/MobileFooter2";
 export async function generateMetadata({ params }) {
   const { locale } = params;
 
+  const isAr = locale === "ar";
+
   const baseUrl = process.env.NEXT_PUBLIC_DEFAULT_ORIGIN || "https://bh.ahmedalmaghribi.com";
 
   const canonicalUrl = `${baseUrl}/${locale}/blog`;
@@ -25,13 +27,12 @@ export async function generateMetadata({ params }) {
   return {
     metadataBase: new URL(baseUrl),
 
-    title: "Blogs | Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
+    title: isAr ? "مدونة العطور في البحرين | أحمد المغربي للعطور" : "Perfume Blog Bahrain | Ahmed Al Maghribi Perfumes",
 
-    description:
-      "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.",
+    description: isAr ? "اكتشف نصائح اختيار العطور، وأدلة العطور والعود والبخور، وأحدث اتجاهات العطور في البحرين مع أحمد المغربي للعطور" : "Explore perfume tips, fragrance guides, oud, bakhoor and the latest perfume trends in Bahrain with Ahmed Al Maghribi Perfumes.",
 
     icons: {
-      icon: "/assets/images/ahmed-favicon.png",
+      icon: "/assets/images/ahmed-favicons.png",
     },
 
     alternates: {
