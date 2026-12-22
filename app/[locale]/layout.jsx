@@ -51,7 +51,7 @@ export async function generateMetadata({ params: { locale } }) {
       "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.",
 
     icons: {
-      icon: "/assets/images/ahmed-favicon.png",
+      icon: "/assets/images/ahmed-favicons.png",
     },
 
     alternates: {
