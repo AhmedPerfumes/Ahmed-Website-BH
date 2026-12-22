@@ -313,7 +313,7 @@ const FreeGiftFeature = ({ couponData }) => {
           removeGiftFromCart(null, item.campaign);
         }
       });
-      addProductToCart({ ...product, quantity: 1, is_gift: true, campaign: product.campaign });
+      addProductToCart({ ...product, product_qty: product.product_qty ?? product.quantity ?? null, quantity: 1, is_gift: true, campaign: product.campaign });
       setSelectedGift(product.product_id);
       // console.log('Cart updated, selectedGift set to:', product.product_id);
       // console.log('Updated cartProducts:', cartProducts);

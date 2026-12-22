@@ -10,6 +10,67 @@ export const useContextElement = () => {
   return useContext(dataContext);
 };
 
+const CART_TZ_OFFSET_HOURS = 3; // Bahrain (UTC+3)
+
+const getRegionalCartTimestamp = () => {
+  const nowUtc = new Date();
+  const regionalTime = new Date(nowUtc.getTime() + CART_TZ_OFFSET_HOURS * 60 * 60 * 1000);
+  return regionalTime.toISOString().slice(0, 19).replace("T", " ");
+};
+
+const getCartItemMatchKey = (item) =>
+  `${item?.product_id ?? ""}::${Boolean(item?.is_gift)}::${Boolean(item?.is_gift_card)}::${item?.campaign ?? ""}::${item?.type ?? ""}`;
+
+const buildCartQtySnapshot = (products = []) =>
+  (Array.isArray(products) ? products : []).map((item) => ({
+    uniqueKey: item?.unique_key ?? null,
+    matchKey: getCartItemMatchKey(item),
+    quantity: Number(item?.quantity || 0),
+    added_at: item?.added_at ?? null,
+  }));
+
+const stampCartProducts = (nextProducts = [], prevSnapshot = []) => {
+  if (!Array.isArray(nextProducts)) return [];
+  const snapshot = Array.isArray(prevSnapshot) ? prevSnapshot : [];
+  const usedIndices = new Set();
+  const nowTimestamp = getRegionalCartTimestamp();
+
+  return nextProducts.map((item) => {
+    if (!item || typeof item !== "object") return item;
+
+    let matchIdx = -1;
+    if (item.unique_key != null) {
+      matchIdx = snapshot.findIndex(
+        (entry, idx) => !usedIndices.has(idx) && entry.uniqueKey === item.unique_key
+      );
+    }
+    if (matchIdx === -1) {
+      const targetKey = getCartItemMatchKey(item);
+      matchIdx = snapshot.findIndex(
+        (entry, idx) => !usedIndices.has(idx) && entry.matchKey === targetKey
+      );
+    }
+
+    if (matchIdx === -1) {
+      return { ...item, added_at: nowTimestamp };
+    }
+
+    usedIndices.add(matchIdx);
+    const prevEntry = snapshot[matchIdx];
+    const nextQty = Number(item?.quantity || 0);
+
+    if (nextQty !== prevEntry.quantity) {
+      return { ...item, added_at: nowTimestamp };
+    }
+
+    const preservedAddedAt = item.added_at ?? prevEntry.added_at;
+    if (!preservedAddedAt || item.added_at === preservedAddedAt) {
+      return item;
+    }
+    return { ...item, added_at: preservedAddedAt };
+  });
+};
+
 const cartReducer = (state, action) => {
   switch (action.type) {
     case 'ADD_PRODUCT': {
@@ -51,9 +112,11 @@ const cartReducer = (state, action) => {
           return p;
         });
 
+        const stampedProducts = stampCartProducts(updatedProducts, state.qtySnapshot);
         return {
           ...state,
-          products: updatedProducts,
+          products: stampedProducts,
+          qtySnapshot: buildCartQtySnapshot(stampedProducts),
           isProcessing: false,
           toastMeta: action.meta?.toast || null,
         };
@@ -67,34 +130,59 @@ const cartReducer = (state, action) => {
         { ...action.payload, quantity: clampedInitialQty },
       ];
 
+      const stampedProducts = stampCartProducts(updatedProducts, state.qtySnapshot);
       return {
         ...state,
-        products: updatedProducts,
+        products: stampedProducts,
+        qtySnapshot: buildCartQtySnapshot(stampedProducts),
         isProcessing: false,
         toastMeta: action.meta?.toast || null,
       };
     }
-    case 'REMOVE_GIFT':
+    case 'REMOVE_GIFT': {
+      const filteredProducts = state.products.filter(
+        (p) =>
+          !p.is_gift ||
+          (action.payload.productId && p.product_id !== action.payload.productId) ||
+          (action.payload.campaign && p.campaign !== action.payload.campaign)
+      );
       return {
         ...state,
-        products: state.products.filter(
-          (p) =>
-            !p.is_gift ||
-            (action.payload.productId && p.product_id !== action.payload.productId) ||
-            (action.payload.campaign && p.campaign !== action.payload.campaign)
-        ),
+        products: filteredProducts,
+        qtySnapshot: buildCartQtySnapshot(filteredProducts),
         isProcessing: false,
       };
-    case 'REMOVE_PRODUCT':
+    }
+    case 'REMOVE_PRODUCT': {
+      const filteredProducts = state.products.filter((p) => p.product_id !== action.payload.productId);
       return {
         ...state,
-        products: state.products.filter((p) => p.product_id !== action.payload.productId),
+        products: filteredProducts,
+        qtySnapshot: buildCartQtySnapshot(filteredProducts),
         isProcessing: false,
       };
+    }
+    case 'HYDRATE_PRODUCTS': {
+      const hydratedProducts = Array.isArray(action.payload) ? action.payload : [];
+      return {
+        ...state,
+        products: hydratedProducts,
+        qtySnapshot: buildCartQtySnapshot(hydratedProducts),
+        isProcessing: false,
+      };
+    }
     case 'SET_PRODUCTS':
+    case 'UPDATE_CART': {
       // Ensure payload is an array
       const newProducts = Array.isArray(action.payload) ? action.payload : [];
-      return { ...state, products: newProducts, isProcessing: false };
+      const stampedProducts = stampCartProducts(newProducts, state.qtySnapshot);
+      return {
+        ...state,
+        products: stampedProducts,
+        qtySnapshot: buildCartQtySnapshot(stampedProducts),
+        isProcessing: false,
+      };
+    }
     case 'SET_PROCESSING':
       return { ...state, isProcessing: action.payload };
     default:
@@ -107,6 +195,7 @@ export default function Context({ children }) {
   const t = useTranslations();
   const [state, dispatch] = useReducer(cartReducer, {
     products: [],
+    qtySnapshot: [],
     isProcessing: false,
   });
   const [wishList, setWishList] = useState([]);
@@ -327,12 +416,12 @@ export default function Context({ children }) {
     try {
       const items = JSON.parse(localStorage.getItem("cartList"));
       if (Array.isArray(items)) {
-        dispatch({ type: 'SET_PRODUCTS', payload: items });
+        dispatch({ type: 'HYDRATE_PRODUCTS', payload: items });
       } else {
-        dispatch({ type: 'SET_PRODUCTS', payload: [] });
+        dispatch({ type: 'HYDRATE_PRODUCTS', payload: [] });
       }
     } catch (error) {
-      dispatch({ type: 'SET_PRODUCTS', payload: [] });
+      dispatch({ type: 'HYDRATE_PRODUCTS', payload: [] });
     }
   }, []);
 
