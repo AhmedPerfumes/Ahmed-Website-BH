@@ -200,12 +200,13 @@ export async function generateMetadata({ params }) {
         },
       ],
       type: "website",
-      locale: isArabic ? "ar_AE" : "en_US",
+      locale: isArabic ? "ar_AE" : "en_BH",
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      site: "@AhmedPerfumes",
       images: ["/assets/auric-bottle.png"],
     },
     icons: {

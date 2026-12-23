@@ -154,7 +154,7 @@ export async function generateMetadata({ params }) {
             },
             openGraph: {
               type: "website",
-              locale: locale === "ar" ? "ar_BH" : "en_US",
+              locale: locale === "ar" ? "ar_BH" : "en_BH",
               url: canonicalUrl,
               siteName: "Ahmed Al Maghribi Perfumes",
               title: seoTitle,
@@ -173,6 +173,7 @@ export async function generateMetadata({ params }) {
               card: "summary_large_image",
               title: seoTitle,
               description: seoDescription,
+              site: "@AhmedPerfumes",
               images: [ogImage],
             },
             // openGraph: {

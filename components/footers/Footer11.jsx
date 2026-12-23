@@ -119,7 +119,7 @@ export default function Footer11() {
           {/* <!-- /.footer-column --> */}
 
           <div className="footer-column footer-newsletter col-12 mb-4 mb-lg-0">
-            <h6 className="sub-menu__title text-uppercase">Subscribe</h6>
+            <p className="sub-menu__title text-uppercase">Subscribe</p>
             <p>
               Be the first to get the latest news about trends, promotions, and
               much more!

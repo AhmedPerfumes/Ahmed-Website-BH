@@ -40,10 +40,10 @@ export default function MobileFooter2() {
   return (
     <div className="mb-5">
       <div className="footer-column footer-newsletter col-12 mb-4 mb-lg-0 d-flex flex-column align-items-center">
-        <h6 className="sub-menu__title text-uppercase text-white text-center">
+        <p className="sub-menu__title text-uppercase text-white text-center">
           Subscribe
           
-        </h6>
+        </p>
         <p className="text-white text-center">
         Be the First
         </p>
