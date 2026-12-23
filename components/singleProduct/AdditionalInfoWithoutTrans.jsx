@@ -25,8 +25,8 @@ export default function AdditionalInfo({ product_name, video, title }) {
   return (
     <>
       
-      <div dangerouslySetInnerHTML={{ __html: product_name }}></div>
-      <div className="align-items-lg-center mb-5">
+      {/* <div dangerouslySetInnerHTML={{ __html: product_name }}></div> */}
+      {/* <div className="align-items-lg-center mb-5">
         <div className="col-lg-12 d-flex align-items-center justify-content-center mb-5">
           <h2 className="mb-3 text-white">
             { title }
@@ -45,7 +45,7 @@ export default function AdditionalInfo({ product_name, video, title }) {
             />
           </div>
         }
-      </div>
+      </div> */}
     </>
   );
 }

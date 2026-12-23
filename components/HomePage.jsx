@@ -276,7 +276,7 @@ const ScrollSnapHorizontalBootstrap = () => {
                         <div className="d-flex flex-column justify-content-around ">
                             <div className="section-head pt-5 pb-5">
                                 <h2 className="text-center">
-                                    {t("Crafted for The")}
+                                    {t("Crafted for The ")}
                                     <br />
                                     <span className="text-italic">
                                         {t("discerning")}
@@ -370,10 +370,10 @@ const ScrollSnapHorizontalBootstrap = () => {
                     <div className="d-flex flex-column justify-content-around gap-5">
                         <div className="section-head">
                             <h2 className=" text-center pt-5">
-                                {t("Gifts for Every")}
+                                {t("Gifts for Every ")}
                                 <br />
                                 <span className="text-italic">
-                                    {/* {t("Occasion")} */}
+                                    {t("Occasion")}
                                 </span>
                             </h2>
                             <p className="text-center section-paragraph">

@@ -115,6 +115,8 @@ export async function generateMetadata({ params }) {
 
   const canonicalUrl = `${baseUrl}/${locale}/product-category/${category}`;
 
+  const normalizedApiUrl = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+
     try {
         const data = await getProductCategorySEO(category);
         // console.log(JSON.parse(data.meta_value)[0]);
@@ -131,6 +133,10 @@ export async function generateMetadata({ params }) {
                 ? meta.seo_description_ar
                 : meta.seo_description;
 
+        const ogImage = meta.seo_image
+            ? `${normalizedApiUrl}storage/${meta.seo_image}`
+            : `${baseUrl}/assets/images/about/ahmed-logo.png`;
+
         return {
             metadataBase: new URL(baseUrl),
             title: seoTitle ? `${seoTitle}` : "Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
@@ -145,6 +151,29 @@ export async function generateMetadata({ params }) {
                   ar: `${baseUrl}/ar/product-category/${category}`,
                   "x-default": `${baseUrl}/en/product-category/${category}`,
                 },
+            },
+            openGraph: {
+              type: "website",
+              locale: locale === "ar" ? "ar_BH" : "en_US",
+              url: canonicalUrl,
+              siteName: "Ahmed Al Maghribi Perfumes",
+              title: seoTitle,
+              description: seoDescription,
+              images: [
+                {
+                  url: ogImage,
+                  width: ogImage.includes("ahmed-logo") ? 500 : 1200,
+                  height: ogImage.includes("ahmed-logo") ? 500 : 630,
+                  type: ogImage.endsWith(".png") ? "image/png" : "image/jpeg",
+                  alt: seoTitle,
+                },
+              ],
+            },
+            twitter: {
+              card: "summary_large_image",
+              title: seoTitle,
+              description: seoDescription,
+              images: [ogImage],
             },
             // openGraph: {
             //     // title: data.product_name,
@@ -166,9 +195,32 @@ export async function generateMetadata({ params }) {
     }
 }
 const ShopPage8 = async ({ params }) => {
-  const { category ,locale} = params;
+  const { category, locale} = params;
   // console.log(category);
-  
+  const baseUrl = process.env.NEXT_PUBLIC_DEFAULT_ORIGIN;
+  const isAr     = locale === "ar";
+  const canonicalUrl = `${baseUrl}/${locale}/product-category/${category}`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Ahmed Al Maghribi — Category",
+    url: canonicalUrl,
+    inLanguage: isAr ? "ar-BH" : "en",
+    publisher: {
+      "@type": "Organization",
+      name: "Ahmed Al Maghribi Perfumes",
+      url: baseUrl,
+    },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home",  item: `${baseUrl}/${locale}/` },
+        { "@type": "ListItem", position: 2, name: category, item: canonicalUrl },
+      ],
+    },
+  };
+
   try {
     const data = await getCategorySubCategory(category);
     const activeDescription= locale==='ar'?data.description_ar:data.description
@@ -177,6 +229,10 @@ const ShopPage8 = async ({ params }) => {
     
     return data && (
       <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <QuickView />
         <Header14 />
         <Banner5 image={ data.image } mobile_image={data.mobile_image} categoryName={category}/>

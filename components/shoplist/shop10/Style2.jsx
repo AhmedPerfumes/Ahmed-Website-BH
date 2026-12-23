@@ -384,7 +384,7 @@ export default function Style2({ category, subcategory, products: initialProduct
                     </Link>
                     <div className="featured-card__overlay" aria-hidden="true" />
                     <div className="content_abs content_bottom content_left content_bottom-lg content_left-lg featured-card__content">
-                      <h2 className="fs-30 fw-normal text-uppercase mb-0 text-white cat-title">{elm?.product_name && he.decode(elm?.product_name)}</h2>
+                      <h3 className="fs-30 fw-normal text-uppercase mb-0 text-white cat-title">{elm?.product_name && he.decode(elm?.product_name)}</h3>
                       <p className="mb-3 text-white">{t("Exclusive Launch")}</p>
                       <Link className="featured-explore-link" href={`/${locale}/shop/${removeSpecialCharactersAndAmp(category)}/${subcat}/${removeSpecialCharactersAndAmp(elm.permalink?.key)?.toLowerCase()}`}>
                         <span>{t("Explore")}</span>
@@ -444,7 +444,7 @@ export default function Style2({ category, subcategory, products: initialProduct
                       <span className="pc__category-line pc__category-line--right" aria-hidden="true" />
                     </div>
                   )}
-                  <h6 className="pc__title">
+                  <h3 className="pc__title">
                     <Link
                       href={`/${locale}/shop/${removeSpecialCharactersAndAmp(
                         category
@@ -457,7 +457,7 @@ export default function Style2({ category, subcategory, products: initialProduct
                     >
                       {locale === 'ar' ? he.decode(elm?.product_name_ar || t(he.decode(elm?.product_name))) : he.decode(elm?.product_name || "")}
                     </Link>
-                  </h6>
+                  </h3>
                   <div className="product-card__price d-flex">
                     <ProductPrice elm={elm} currency={currency} />
                   </div>

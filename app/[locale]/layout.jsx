@@ -42,13 +42,43 @@ import IntlProviderClient from "./IntlProviderClient";
 const baseUrl = process.env.NEXT_PUBLIC_DEFAULT_ORIGIN || "https://bh.ahmedalmaghribi.com";
 
 export async function generateMetadata({ params: { locale } }) {
+  const isAr = locale === "ar";
+
+  const defaultTitle = "Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes";
+
+  const defaultDesc = "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.";
+
   return {
     metadataBase: new URL(baseUrl),
 
-    title: "Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
+    title: defaultTitle,
 
     description:
-      "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.",
+      defaultDesc,
+
+    openGraph: {
+      type: "website",
+      locale: isAr ? "ar_BH" : "en_US",
+      siteName: "Ahmed Al Maghribi Perfumes",
+      title: defaultTitle,
+      description: defaultDesc,
+      images: [
+        {
+          url: `${baseUrl}/assets/images/about/ahmed-logo.png`,
+          width: 500,
+          height: 500,
+          type: "image/png",
+          alt: "Ahmed Al Maghribi Perfumes — Luxury Fragrance House",
+        },
+      ],
+    },
+
+    twitter: {
+      card: "summary_large_image",
+      title: defaultTitle,
+      description: defaultDesc,
+      images: [`${baseUrl}/assets/images/about/ahmed-logo.png`],
+    },
 
     icons: {
       icon: "/assets/images/ahmed-favicons.png",
@@ -99,9 +129,55 @@ export default async function LocaleLayout({ children, params: { locale } }) {
     const messages = await getMessages();
     const GTM_ID = "GTM-5MW45MFQ";
 
+    const jsonLd = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": `${baseUrl}/#organization`,
+                name: "Ahmed Al Maghribi Perfumes",
+                url: baseUrl,
+                logo: {
+                    "@type": "ImageObject",
+                    url: `${baseUrl}/assets/images/logo/Logo%20for%20website%20desktop.png`,
+                },
+                sameAs: [
+                    "https://www.instagram.com/ahmedalmaghribiperfumesbahrain/",
+                    "https://www.facebook.com/profile.php?id=61584181021744",
+                    "https://www.tiktok.com/@ahmedalmaghribibahrain",
+                    "https://www.youtube.com/channel/UCzUsyi2q3zCR4YTeAA1okkg",
+                    "https://www.snapchat.com/@ahmedperfumebah",
+                    "https://x.com/AhmedPerfumes",
+                ],
+                contactPoint: {
+                    "@type": "ContactPoint",
+                    contactType: "customer service",
+                    telephone: "+97167420602",
+                    areaServed: "BH",
+                    availableLanguage: ["Arabic", "English"],
+                },
+            },
+            {
+                "@type": "WebSite",
+                "@id": `${baseUrl}/#website`,
+                url: baseUrl,
+                name: "Ahmed Al Maghribi Perfumes",
+                publisher: { "@id": `${baseUrl}/#organization` },
+                potentialAction: {
+                    "@type": "SearchAction",
+                    target: { "@type": "EntryPoint", urlTemplate: `${baseUrl}/en/shop?search={search_term_string}` },
+                    "query-input": "required name=search_term_string",
+                },
+            },
+        ],
+    };
+
     return (
         <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
-           
+            <head><script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                /></head>
             <body className={selectedFont.className}>
         <Script id="gtm-script" strategy="afterInteractive">
           {`

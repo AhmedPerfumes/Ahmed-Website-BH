@@ -241,9 +241,9 @@ export default function RelatedSlider({ relatedProds, isLiveLoading }) {
 
   return (
     <section className="products-carousel container">
-      <h2 className="h3 text-uppercase mb-4 pb-xl-2 mb-xl-4">
+      <h3 className="h3 text-uppercase mb-4 pb-xl-2 mb-xl-4">
         Related <strong>Products</strong>
-      </h2>
+      </h3>
 
       <div id="related_products" className="position-relative">
         <Swiper
@@ -359,11 +359,11 @@ export default function RelatedSlider({ relatedProds, isLiveLoading }) {
                     <span className="pc__category-line pc__category-line--right" aria-hidden="true" />
                   </div>
                 )}
-                <h6 className="pc__title">
+                <h3 className="pc__title">
                  <Link href={`/${locale}/shop/${removeSpecialCharactersAndAmp(elm.category_name).split(' ').join('-').toLowerCase()}/${isSubcategory(elm.category_name.split(' ').join('-').toLowerCase(), elm.subcategory)}/${removeSpecialCharactersAndAmp(elm.product_name).split(' ').join('-').toLowerCase()}`}>
                     {locale === 'ar' ? he.decode(elm?.product_name_ar || t(he.decode(elm?.product_name))) : he.decode(elm?.product_name || "")}
                   </Link> 
-                </h6>
+                </h3>
                 <div className="product-card__price d-flex">
                   { price(elm) }
                 </div>

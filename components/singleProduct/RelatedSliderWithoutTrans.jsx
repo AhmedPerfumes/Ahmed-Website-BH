@@ -132,9 +132,9 @@ export default function RelatedSlider({ relatedProds }) {
 
   return (
     <section className="products-carousel container">
-      <h2 className="h3 text-uppercase mb-4 pb-xl-2 mb-xl-4">
+      <h3 className="h3 text-uppercase mb-4 pb-xl-2 mb-xl-4">
         Related <strong>Products</strong>
-      </h2>
+      </h3>
 
       <div id="related_products" className="position-relative">
         <Swiper

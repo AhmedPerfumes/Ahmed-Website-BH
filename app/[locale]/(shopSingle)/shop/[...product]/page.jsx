@@ -11,6 +11,8 @@ import MobileFooter2 from "@/components/footers/MobileFooter2";
 import { headers } from 'next/headers';
 import CollapsibleDescription from "@/components/shoplist/CollapsibleDescription";
 
+import he from "he";
+
 // export const metadata = {
 //   title: "Perfumes | Buy Best Perfumes Online | Ahmed Perfume",
 //   description: "Buy Best Perfumes Online Ahmed Perfume",
@@ -119,19 +121,22 @@ const ProductSchema = ({ category, subcategory, product }) => {
   const jsonLd = {
       "@context": "https://schema.org/",
       "@type": "Product",
-      name: product.product_name,
+      name: he.decode(product.product_name),
       image: images,
-     description: product?.description && product.description !== "null" ? product.description.replace(/<\/?[^>]+(>|$)/g, "").trim() : "",
+      description: product?.description && product.description !== "null" ? product.description.replace(/<\/?[^>]+(>|$)/g, "").trim() : "",
       sku: product.sku,
       brand: { "@type": "Brand", name: "Ahmed Al Maghribi Perfumes Bahrain" },
       offers: {
           "@type": "Offer",
           priceCurrency: "BHD",
           price: product.price,
-          url: `https://bh.ahmedalmaghribi.com/en/shop/${category}/${subcategory}/${product.product_name
-              .split(" ")
-              .join("-")
-              .toLowerCase()}`,
+          url: `https://bh.ahmedalmaghribi.com/en/shop/${category}/${subcategory}/${he
+          .decode(product.product_name)
+          .replace(/&/g, "")
+          .trim()
+          .split(/\s+/)
+          .join("-")
+          .toLowerCase()}`,
           availability:
               product.product_qty <= 0
                   ? "https://schema.org/OutOfStock"
@@ -154,6 +159,8 @@ export async function generateMetadata({ params }) {
 
   const canonicalUrl = `${baseUrl}/${locale}/shop/${categoryName}/${subCategoryName}/${product}`;
 
+  const normalizedApiUrl = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+
   try {
       const data = await getProductSEO(categoryName, subCategoryName, product);
       // console.log(JSON.parse(data.meta_value)[0]);
@@ -170,6 +177,12 @@ export async function generateMetadata({ params }) {
               ? meta.seo_description_ar
               : meta.seo_description;
 
+      const normalizedApiUrl = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+
+      const ogImage = meta.seo_image
+            ? `${normalizedApiUrl}storage/${meta.seo_image}`
+            : `${baseUrl}/assets/images/about/ahmed-logo.png`;
+
       return {
             metadataBase: new URL(baseUrl),
             title: seoTitle ? `${seoTitle}` : "Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes",
@@ -184,6 +197,29 @@ export async function generateMetadata({ params }) {
                   ar: `${baseUrl}/ar/shop/${categoryName}/${subCategoryName}/${product}`,
                   "x-default": `${baseUrl}/en/shop/${categoryName}/${subCategoryName}/${product}`,
               },
+            },
+            openGraph: {
+              type: "website",
+              locale: locale === "ar" ? "ar_BH" : "en_US",
+              url: canonicalUrl,
+              siteName: "Ahmed Al Maghribi Perfumes",
+              title: seoTitle,
+              description: seoDescription,
+              images: [
+                {
+                  url: ogImage,
+                  width: ogImage.includes("ahmed-logo") ? 500 : 800,
+                  height: ogImage.includes("ahmed-logo") ? 500 : 800,
+                  type: ogImage.endsWith(".png") ? "image/png" : "image/jpeg",
+                  alt: seoTitle,
+                },
+              ],
+            },
+            twitter: {
+              card: "summary_large_image",
+              title: seoTitle,
+              description: seoDescription,
+              images: [ogImage],
             },
           // openGraph: {
           //     // title: data.product_name,

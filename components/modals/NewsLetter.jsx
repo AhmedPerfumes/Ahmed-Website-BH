@@ -10,66 +10,41 @@ import { useRouter } from "next/navigation";
 
 export default function NewsLetter() {
   const modalElement = useRef(null);
-  const [hasScrolled, setHasScrolled] = useState(false);
+  const hasShown = useRef(false);
   const locale = useLocale();
-  let modalInstance = null;
 
   useEffect(() => {
     const bootstrap = require("bootstrap");
+    const modalRef = modalElement.current;
+    if (!modalRef) return;
 
-    // Initialize Bootstrap Modal
-    modalInstance = new bootstrap.Modal(modalElement.current, {
+    // Single instance for the lifetime of the component
+    const modalInstance = bootstrap.Modal.getOrCreateInstance(modalRef, {
       keyboard: false,
     });
 
-    // Function to show the modal
-    const showModal = () => {
-      if (!hasScrolled) {
-        modalInstance.show();
-        setHasScrolled(true);
-      }
-    };
-
-    // Handle scroll event
     const handleScroll = () => {
-      if (window.scrollY > 3500 && !hasScrolled) {
-        showModal();
+      if (window.scrollY > 3500 && !hasShown.current) {
+        hasShown.current = true;
+        modalInstance.show();
       }
     };
 
-    // Add event listener for close button
-    const closeButton = modalElement.current.querySelector(".btn-close");
-    const closeHandler = () => {
-      modalInstance.hide(); // Programmatically hide the modal
-    };
-    
     const handleHide = () => {
-      if (document.activeElement && modalElement.current.contains(document.activeElement)) {
+      if (document.activeElement && modalRef.contains(document.activeElement)) {
         document.activeElement.blur();
       }
     };
 
-    closeButton.addEventListener("click", closeHandler);
-
-    const modalRef = modalElement.current;
-    if (modalRef) {
-      modalRef.addEventListener("hide.bs.modal", handleHide);
-      modalRef.addEventListener("hidden.bs.modal", handleHide);
-    }
-
-    // Listen for scroll events
+    modalRef.addEventListener("hide.bs.modal", handleHide);
     window.addEventListener("scroll", handleScroll);
 
-    // Cleanup event listeners on unmount
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      closeButton.removeEventListener("click", closeHandler);
-      if (modalRef) {
-        modalRef.removeEventListener("hide.bs.modal", handleHide);
-        modalRef.removeEventListener("hidden.bs.modal", handleHide);
-      }
+      modalRef.removeEventListener("hide.bs.modal", handleHide);
+      modalInstance.dispose();
     };
-  }, [hasScrolled]);
+  }, []);
 
   return (
     <div
@@ -86,6 +61,7 @@ export default function NewsLetter() {
           <button
             type="button"
             className="btn-close"
+            data-bs-dismiss="modal"
             aria-label="Close"
           ></button>
           <div className="row p-0 m-0">

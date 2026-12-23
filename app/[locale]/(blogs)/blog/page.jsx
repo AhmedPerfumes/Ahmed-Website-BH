@@ -47,9 +47,36 @@ export async function generateMetadata({ params }) {
   };
 }
 
-export default function BlogPage1() {
+export default function BlogPage1({ params }) {
+  const { locale } = params;
+  const isAr     = locale === "ar";
+  const baseUrl = process.env.NEXT_PUBLIC_DEFAULT_ORIGIN;
+  const canonicalUrl = `${baseUrl}/${locale}/blog`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Ahmed Al Maghribi — Blogs",
+    url: canonicalUrl,
+    inLanguage: isAr ? "ar-BH" : "en",
+    publisher: {
+      "@type": "Organization",
+      name: "Ahmed Al Maghribi Perfumes",
+      url: baseUrl,
+    },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home",  item: `${baseUrl}/${locale}/` },
+        { "@type": "ListItem", position: 2, name: "Blogs", item: canonicalUrl },
+      ],
+    },
+  };
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Header14 />
       <main className="page-wrapper">
         <Blog1 />

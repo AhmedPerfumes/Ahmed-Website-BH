@@ -58,9 +58,9 @@ export default function Footer14() {
                 </svg>
               </div>
               <div className="service-promotion__content-wrap">
-                <h2 className="service-promotion__title h6 text-uppercase mb-1 text-white">
+                <p className="service-promotion__title h6 text-uppercase mb-1 text-white">
                   {t("Swift Complimentary Shipping")}
-                </h2>
+                </p>
                 <p className="service-promotion__content text-secondary mb-0 text-white">
                   {t("Free delivery on orders over BHD 20")}
                 </p>
@@ -81,9 +81,9 @@ export default function Footer14() {
                 </svg>
               </div>
               <div className="service-promotion__content-wrap">
-                <h2 className="service-promotion__title h6 text-uppercase mb-1 text-white">
+                <p className="service-promotion__title h6 text-uppercase mb-1 text-white">
                   {t("Secure Payment Solutions")}
-                </h2>
+                </p>
                 <p className="service-promotion__content text-secondary mb-0 text-white">
                   {t("Your payments are safe with our secure online system")}
                 </p>
@@ -104,9 +104,9 @@ export default function Footer14() {
                 </svg>
               </div>
               <div className="service-promotion__content-wrap">
-                <h2 className="service-promotion__title h6 text-uppercase mb-1 text-white">
+                <p className="service-promotion__title h6 text-uppercase mb-1 text-white">
                   {t("Convenient Cash on Delivery")}
-                </h2>
+                </p>
                 <p className="service-promotion__content text-secondary mb-0 text-white">
                   {t("Pay conveniently upon receiving your order")}
                 </p>
@@ -180,7 +180,7 @@ export default function Footer14() {
           {/* <!-- /.footer-column --> */}
 
           <div className="footer-column footer-menu mb-4 mb-lg-0">
-            <h6 className="sub-menu__title text-uppercase">{t("Company")}</h6>
+            <h2 className="sub-menu__title text-uppercase fs-6">{t("Company")}</h2>
             <ul className="sub-menu__list list-unstyled">
               {footerLinks1.map((elm, i) => (
                 <li key={i} className="sub-menu__item">
@@ -197,9 +197,9 @@ export default function Footer14() {
           {/* <!-- /.footer-column --> */}
 
           <div className="footer-column footer-menu mb-4 mb-lg-0">
-            <h6 className="sub-menu__title text-uppercase">
+            <h2 className="sub-menu__title text-uppercase fs-6">
               {t("Categories")}
-            </h6>
+            </h2>
             <ul className="sub-menu__list list-unstyled">
               {categoriesSubCategories?.map((elm, i) => (
                 <li key={i} className="sub-menu__item">
@@ -237,7 +237,7 @@ export default function Footer14() {
           {/* <!-- /.footer-column --> */}
 
           <div className="footer-column footer-newsletter col-12 mb-4 mb-lg-0">
-            <h6 className="sub-menu__title text-uppercase">{t("Subscribe")}</h6>
+            <h2 className="sub-menu__title text-uppercase fs-6">{t("Subscribe")}</h2>
             <p>{t("Be the First")}</p>
             <form
               onSubmit={(e) => e.preventDefault()}
