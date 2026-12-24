@@ -169,9 +169,9 @@ export default function Contact() {
               Address: Ahmed Al Maghrebi Perfume Manuf L.L.C, Jurf Industrial
               Zone 3, AJMAN, P. O. Box – 3850, U.A.E
             </p>
-            <p className="mb-2 fs-5">Email: info@ahmedalmaghribi.com</p>
+            <p className="mb-2 fs-5">Email: info.bahrain@ahmedalmaghribi.com</p>
             <p className="mb-2 fs-5">
-              Phone: +971 67420602 / 67422496 / 67446076
+              Phone: +973 39458321/ +973 39496644
             </p>
 
             <h4 className="pt-4 mb-2 fs-3">Head Office Timing</h4>

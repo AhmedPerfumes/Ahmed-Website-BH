@@ -44,9 +44,9 @@ const baseUrl = process.env.NEXT_PUBLIC_DEFAULT_ORIGIN || "https://bh.ahmedalmag
 export async function generateMetadata({ params: { locale } }) {
   const isAr = locale === "ar";
 
-  const defaultTitle = "Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes";
+  const defaultTitle = isAr ? "	تسوّق أفضل العطور أونلاين | أحمد المغربي للعطور" : "Buy Best Perfumes Online | Ahmed Al Maghribi Perfumes";
 
-  const defaultDesc = "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.";
+  const defaultDesc = isAr ? "	تسوّق أفضل العطور عبر الإنترنت من أحمد المغربي للعطور." : "Buy Best Perfumes Online Ahmed Al Maghribi Perfumes.";
 
   return {
     metadataBase: new URL(baseUrl),
@@ -154,7 +154,8 @@ export default async function LocaleLayout({ children, params: { locale } }) {
                 contactPoint: {
                     "@type": "ContactPoint",
                     contactType: "customer service",
-                    telephone: "+97167420602",
+                    telephone: "+97339458321 / +97339496644",
+                    email: "info.bahrain@ahmedalmaghribi.com",
                     areaServed: "BH",
                     availableLanguage: ["Arabic", "English"],
                 },
